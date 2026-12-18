@@ -41,6 +41,7 @@ import { getLatitude, getLongitude } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 type Filters = { stateId?: number | null; cultureId?: number | null };
 type FilterState = { search: string; stateId: number; cultureId: number };
@@ -454,7 +455,7 @@ function renderBurgsPage(view: TableView<Burg>): void {
         data-name="${b.name}"
         data-state="${state}"
         data-province="${province}"
-        data-culture="${culture}"
+        data-culture="${escapeHtml(culture)}"
         data-group="${b.group}"
         data-population=${population}
         data-grossproduct=${grossProduct}
@@ -466,7 +467,7 @@ function renderBurgsPage(view: TableView<Burg>): void {
         <input data-tip="${t("Name")}" class="burgName" value="${b.name}" data-col="name" disabled />
         <input data-tip="${t("Burg province")}" value="${province}" data-col="province" disabled />
         <input data-tip="${t("Burg state")}" value="${state}" data-col="state" disabled />
-        <input data-tip="${t("Dominant culture")}" value="${culture}" data-col="culture" disabled />
+        <input data-tip="${t("Dominant culture")}" value="${escapeHtml(culture)}" data-col="culture" disabled />
         <input data-tip="${t("Burg group")}" value="${b.group}" data-col="group" disabled />
         <div data-col="population">
           <span data-tip="${t("Burg population")}" class="icon-male"></span>
