@@ -100,15 +100,17 @@ class CulturesGenerator {
 
     const customSet = getCustomCultureSet(set);
     if (customSet) {
-      return customSet.cultures.map(({ name, base, development, weight, shield, ancestry, ...preferences }) => ({
-        name,
-        base,
-        development,
-        odd: weight,
-        shield,
-        ...(ancestry ? { ancestry } : {}),
-        sort: this.customCenterScore(preferences)
-      }));
+      return customSet.cultures
+        .filter(({ weight }) => weight > 0)
+        .map(({ name, base, development, weight, shield, ancestry, ...preferences }) => ({
+          name,
+          base,
+          development,
+          odd: weight,
+          shield,
+          ...(ancestry ? { ancestry } : {}),
+          sort: this.customCenterScore(preferences)
+        }));
     }
 
     if (set === "european") {

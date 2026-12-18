@@ -51,7 +51,8 @@ export function getCustomCultureSet(id: string): CustomSet | undefined {
 }
 
 export function cultureSetSize(id: string): number | undefined {
-  return Object.hasOwn(CULTURE_SETS, id) ? CULTURE_SETS[id].max : getCustomCultureSet(id)?.cultures.length;
+  if (Object.hasOwn(CULTURE_SETS, id)) return CULTURE_SETS[id].max;
+  return getCustomCultureSet(id)?.cultures.filter(({ weight }) => weight > 0).length;
 }
 
 async function loadDndNameBases(): Promise<Map<string, NameBase>> {

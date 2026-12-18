@@ -48,6 +48,12 @@ describe("culture set CSV", () => {
     expect(() => parseCultureSetCsv(csv, "Test", id => id === "english")).toThrow(message);
   });
 
+  it("round-trips reference cultures with zero selection weight", () => {
+    const set = parseCultureSetCsv("name,weight\nЛюди,1\nПолуэльфы,0", "Test");
+    expect(set.cultures.map(({ weight }) => weight)).toEqual([1, 0]);
+    expect(parseCultureSetCsv(formatCultureSetCsv(set), "")).toEqual(set);
+  });
+
   it("validates the bundled CSV against the supplied Cyrillic name bases", () => {
     const dir = new URL("../../../public/cultures/", import.meta.url);
     const bases = JSON.parse(readFileSync(new URL("dnd-fantasy-ru-names.json", dir), "utf-8")).map((base: unknown) =>
@@ -57,11 +63,16 @@ describe("culture set CSV", () => {
     const dnd = parseCultureSetCsv(readFileSync(new URL("dnd-fantasy-ru.csv", dir), "utf-8"), "", hasBase);
     expect(dnd.name).toBe("D&D Fantasy");
     expect(dnd.cultures).toHaveLength(100);
+    expect(dnd.cultures.filter(({ weight }) => weight > 0)).toHaveLength(84);
+    expect(dnd.cultures.find(({ name }) => name === "Полуэльфы")?.weight).toBe(0);
+    expect(dnd.cultures.find(({ name }) => name === "Полуорки")?.weight).toBe(0);
     expect(dnd.cultures.every(culture => culture.source && /[А-Яа-яЁё]/.test(culture.name))).toBe(true);
     expect(new Set(dnd.cultures.map(culture => culture.base)).size).toBe(bases.length);
-    const classic = parseCultureSetCsv(readFileSync(new URL("dnd-classic-ru.txt", dir), "utf-8"), "", hasBase);
+    const classic = parseCultureSetCsv(readFileSync(new URL("dnd-classic-ru.csv", dir), "utf-8"), "", hasBase);
     expect(classic.name).toBe("D&D Classic");
-    expect(classic.cultures).toHaveLength(16);
+    expect(classic.cultures).toHaveLength(12);
+    expect(classic.cultures.map(({ name }) => name)).not.toContain("Полуэльфы");
+    expect(classic.cultures.map(({ name }) => name)).not.toContain("Полуорки");
     expect(classic.cultures.every(({ source }) => !/Spelljammer|Eberron|Warcraft/.test(source))).toBe(true);
     expect(Math.min(...classic.cultures.map(({ development }) => development))).toBe(32);
     expect(Math.max(...classic.cultures.map(({ development }) => development))).toBe(38);

@@ -192,7 +192,6 @@ export function parseCultureSetCsv(
     if (new Set(biomes).size !== biomes.length) fail("biomes", t("Duplicate biome ID"));
 
     const weight = number("weight", 0, 1) ?? 1;
-    if (weight === 0) fail("weight", t("Weight must be greater than zero"));
     return {
       name,
       base,
@@ -208,6 +207,10 @@ export function parseCultureSetCsv(
       settlement: metadata("settlement")
     };
   });
+
+  if (!cultures.some(({ weight }) => weight > 0)) {
+    throw new CsvError(records[0].line, "weight", t("At least one culture must have a positive weight"));
+  }
 
   if (!setName) {
     setName = readName(

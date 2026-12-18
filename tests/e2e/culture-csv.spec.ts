@@ -82,7 +82,7 @@ test("imports CSV presets without touching the map, then applies and exports the
 
   await openTab(page, "options");
   await sets.selectOption({ label: "D&D Fantasy" });
-  await expect(page.locator("#culturesOutput")).toHaveAttribute("max", "100");
+  await expect(page.locator("#culturesOutput")).toHaveAttribute("max", "84");
   await page.locator("#culturesOutput").fill("32");
   await page.locator("#culturesOutput").press("Tab");
   const before = await countMaps(page);
@@ -91,12 +91,15 @@ test("imports CSV presets without touching the map, then applies and exports the
   const generated = await page.evaluate(() => ({
     set: options.map.cultures.set,
     bases: pack.cultures.slice(1).map(({ base }) => base),
-    burgs: pack.burgs.map(({ name }) => name)
+    burgs: pack.burgs.map(({ name }) => name),
+    states: pack.states.filter(({ i, name }) => i && /[А-Яа-яЁё]/.test(name)).map(({ name, fullName }) => ({ name, fullName }))
   }));
   expect(generated.set).toBe("csv:d&d fantasy");
   expect(generated.bases.length).toBeGreaterThan(1);
   expect(generated.bases.every(base => base.startsWith("dnd-ru-"))).toBe(true);
   expect(generated.burgs.some(name => name && /[А-Яа-яЁё]/.test(name))).toBe(true);
+  expect(generated.states.length).toBeGreaterThan(0);
+  expect(generated.states.every(({ name, fullName }) => fullName && !/[a-z]/i.test(name + fullName))).toBe(true);
 
   await openTab(page, "options");
   const download = page.waitForEvent("download");
@@ -122,14 +125,18 @@ test("imports the classic TXT with Cyrillic name bases on a clean profile", asyn
   await openTab(page, "options");
 
   const currentMap = await page.evaluate(() => options.map.cultures.set);
-  await pickCsv(page, asset("dnd-classic-ru.txt"));
+  await pickCsv(page, {
+    name: "dnd-classic-ru.txt",
+    mimeType: "text/plain",
+    buffer: await readFile(asset("dnd-classic-ru.csv"))
+  });
   const sets = page.locator("#culturesSet");
   await expect(sets.locator("option", { hasText: "D&D Classic" })).toHaveCount(1);
   expect(await page.evaluate(() => options.map.cultures.set)).toBe(currentMap);
   expect(await page.evaluate(() => options.map.nameBases)).toEqual([]);
 
   await sets.selectOption({ label: "D&D Classic" });
-  await expect(page.locator("#culturesOutput")).toHaveAttribute("max", "16");
+  await expect(page.locator("#culturesOutput")).toHaveAttribute("max", "12");
   await regenerateCultures(page);
   await expect.poll(() => page.evaluate(() => options.map.cultures.set)).toBe("csv:d&d classic");
   const cultures = await page.evaluate(() =>

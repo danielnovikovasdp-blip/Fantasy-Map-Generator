@@ -31,7 +31,7 @@ import { highlightElement } from "@/ui/map/highlight";
 import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
-import { getAdjective } from "@/utils/language-utils";
+import { getAdjective, isCyrillicName } from "@/utils/language-utils";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
 import { capitalize, errorText, escapeHtml } from "@/utils/string-utils";
@@ -600,10 +600,13 @@ function changeFullName(value: string): void {
   onFullNameChange();
 }
 
-/** Switch between "Duchy of Orwin" and "Orwinian Duchy" */
+/** Switch between the title patterns a state can use */
 function regenerateFullName(): void {
-  const { name, formName, fullName } = getState();
-  const variants = formName ? [`${formName} of ${name}`, `${getAdjective(name)} ${formName}`] : [name];
+  const state = getState();
+  const { name, formName, fullName } = state;
+  const generated = States.getFullName(state);
+  const variants =
+    formName && !isCyrillicName(name) ? [`${formName} of ${name}`, `${getAdjective(name)} ${formName}`] : [generated];
   States.setFullName(stateId, variants.find(variant => variant !== fullName) ?? variants[0]);
   onFullNameChange();
 }

@@ -417,7 +417,8 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
     const cultureId = cells.culture[cellId];
     const culture = pack.cultures[cultureId];
     const ancestry = culture?.ancestry?.trim();
-    const name = ancestry ? `${culture.name} (${ancestry})` : culture?.name || "";
+    const cultureName = culture?.name || "";
+    const name = ancestry && ancestry !== cultureName ? `${cultureName} (${ancestry})` : cultureName;
     return `${t("Culture")}: ${escapeHtml(name)}`;
   }
   if (Layers.isOn("cells")) return `${t("Cell")}: ${cellId} (${t("Grid")}: ${gridCellId})`;

@@ -1,6 +1,6 @@
 ﻿name,set,base,development,weight,shield,ancestry,biomes,height,temperature,water,source,settlement
 Люди,D&D Fantasy,dnd-ru-common,36,0.95,heater,Люди,4|6,27,15,,Player’s Handbook (2024),
-Аасимары,D&D Fantasy,dnd-ru-astral,36,0.95,renaissance,Аасимары,4|6|9,47,10,,Player’s Handbook (2024),
+Аасимары,D&D Fantasy,dnd-ru-astral,36,0,renaissance,Аасимары,4|6|9,47,10,,Player’s Handbook (2024),Рассеянные общины в поселениях других культур
 Хроматические драконорождённые,D&D Fantasy,dnd-ru-drake,35,0.95,fantasy2,Драконорождённые,1|2|3,42,25,inland,Player’s Handbook (2024),
 Металлические драконорождённые,D&D Fantasy,dnd-ru-drake,36,0.95,fantasy3,Драконорождённые,4|6|9,47,10,,Player’s Handbook (2024),
 Горные дварфы,D&D Fantasy,dnd-ru-stone,38,0.85,erebor,Дварфы,2|9|10,76,0,inland,Player’s Handbook (2024); Player’s Handbook (2014),
@@ -14,13 +14,13 @@
 Легконогие полурослики,D&D Fantasy,dnd-ru-hearth,34,0.85,round,Полурослики,4|6|12,25,16,river,Player’s Handbook (2024); Player’s Handbook (2014),
 Коренастые полурослики,D&D Fantasy,dnd-ru-hearth,34,0.85,round,Полурослики,4|6|9,47,10,,Player’s Handbook (2024); Player’s Handbook (2014),
 Орки,D&D Fantasy,dnd-ru-tusk,32,0.85,urukHai,Орки,3|4,34,20,inland,Player’s Handbook (2024),
-Тифлинги Бездны,D&D Fantasy,dnd-ru-ember,34,0.85,fantasy4,Тифлинги,1|2|3,42,25,inland,Player’s Handbook (2024),
-Хтонические тифлинги,D&D Fantasy,dnd-ru-shade,35,0.85,fantasy1,Тифлинги,2|6|9,62,8,inland,Player’s Handbook (2024),
-Инфернальные тифлинги,D&D Fantasy,dnd-ru-ember,36,0.85,fantasy4,Тифлинги,3|4,34,20,inland,Player’s Handbook (2024),
-Полуэльфы,D&D Fantasy,dnd-ru-high-elf,36,0.85,oldFrench,Полуэльфы,4|6|12,25,16,river,Player’s Handbook (2014),
-Полуорки,D&D Fantasy,dnd-ru-tusk,34,0.85,kite,Полуорки,4|6|9,47,10,,Player’s Handbook (2014),
+Тифлинги Бездны,D&D Fantasy,dnd-ru-ember,34,0,fantasy4,Тифлинги,1|2|3,42,25,inland,Player’s Handbook (2024),Рассеянные общины в поселениях других культур
+Хтонические тифлинги,D&D Fantasy,dnd-ru-shade,35,0,fantasy1,Тифлинги,2|6|9,62,8,inland,Player’s Handbook (2024),Рассеянные общины в поселениях других культур
+Инфернальные тифлинги,D&D Fantasy,dnd-ru-ember,36,0,fantasy4,Тифлинги,3|4,34,20,inland,Player’s Handbook (2024),Рассеянные общины в поселениях других культур
+Полуэльфы,D&D Fantasy,dnd-ru-high-elf,36,0,oldFrench,Полуэльфы,4|6|12,25,16,river,Player’s Handbook (2014),Рассеянные общины в поселениях других культур
+Полуорки,D&D Fantasy,dnd-ru-tusk,34,0,kite,Полуорки,4|6|9,47,10,,Player’s Handbook (2014),Рассеянные общины в поселениях других культур
 Призрачные полурослики,D&D Fantasy,dnd-ru-hearth,33,0.85,oval,Полурослики,6|8|9,42,9,inland,Sword Coast Adventurer’s Guide,
-Крылатые тифлинги,D&D Fantasy,dnd-ru-ember,34,0.85,fantasy2,Тифлинги,4|6|9,55,10,coast,Sword Coast Adventurer’s Guide,
+Крылатые тифлинги,D&D Fantasy,dnd-ru-ember,34,0,fantasy2,Тифлинги,4|6|9,55,10,coast,Sword Coast Adventurer’s Guide,Рассеянные общины в поселениях других культур
 Самоцветные драконорождённые,D&D Fantasy,dnd-ru-drake,36,0.85,diamond,Драконорождённые,2|9|10,76,0,inland,Fizban’s Treasury of Dragons,
 Бледные эльфы,D&D Fantasy,dnd-ru-high-elf,34,0.85,vesicaPiscis,Эльфы,2|9|10,54,-3,inland,Explorer’s Guide to Wildemount,
 Полурослики Лотосдена,D&D Fantasy,dnd-ru-hearth,33,0.85,oval,Полурослики,6|8,34,13,,Explorer’s Guide to Wildemount,
@@ -28,10 +28,10 @@
 Рейвениты,D&D Fantasy,dnd-ru-drake,34,0.85,fantasy2,Драконорождённые,1|2|3,42,25,inland,Explorer’s Guide to Wildemount,
 Орки Экзандрии,D&D Fantasy,dnd-ru-tusk,32,0.85,kite,Орки,6|8,34,13,,Explorer’s Guide to Wildemount,
 Ааракокры,D&D Fantasy,dnd-ru-wind,32,0.85,pennon,Ааракокры,2|9|10,76,0,inland,Mordenkainen Presents: Monsters of the Multiverse,
-Воздушные генази,D&D Fantasy,dnd-ru-wind,34,0.85,pennon,Генази,4|6|9,55,10,coast,Mordenkainen Presents: Monsters of the Multiverse,
-Земляные генази,D&D Fantasy,dnd-ru-stone,35,0.85,swiss,Генази,2|6|9,62,8,inland,Mordenkainen Presents: Monsters of the Multiverse,
-Огненные генази,D&D Fantasy,dnd-ru-ember,36,0.85,fantasy2,Генази,1|2|3,42,25,inland,Mordenkainen Presents: Monsters of the Multiverse,
-Водные генази,D&D Fantasy,dnd-ru-wave,35,0.70,vesicaPiscis,Генази,4|6|12,25,16,river,Mordenkainen Presents: Monsters of the Multiverse,Речные устья и надводные пристани
+Воздушные генази,D&D Fantasy,dnd-ru-wind,34,0,pennon,Генази,4|6|9,55,10,coast,Mordenkainen Presents: Monsters of the Multiverse,Рассеянные общины в поселениях других культур
+Земляные генази,D&D Fantasy,dnd-ru-stone,35,0,swiss,Генази,2|6|9,62,8,inland,Mordenkainen Presents: Monsters of the Multiverse,Рассеянные общины в поселениях других культур
+Огненные генази,D&D Fantasy,dnd-ru-ember,36,0,fantasy2,Генази,1|2|3,42,25,inland,Mordenkainen Presents: Monsters of the Multiverse,Рассеянные общины в поселениях других культур
+Водные генази,D&D Fantasy,dnd-ru-wave,35,0,vesicaPiscis,Генази,4|6|12,25,16,river,Mordenkainen Presents: Monsters of the Multiverse,Рассеянные общины в поселениях других культур
 Багбиры,D&D Fantasy,dnd-ru-tusk,32,0.85,targe,Гоблиноиды,6|8|9,42,9,inland,Mordenkainen Presents: Monsters of the Multiverse,
 Кентавры,D&D Fantasy,dnd-ru-tusk,33,0.85,boeotian,Кентавры,3|4,34,20,inland,Mordenkainen Presents: Monsters of the Multiverse,
 Свирфнеблины,D&D Fantasy,dnd-ru-deep,35,0.70,targe2,Гномы,2|6|9,62,8,inland,Mordenkainen Presents: Monsters of the Multiverse,Карстовые провалы над глубинными поселениями
@@ -57,13 +57,13 @@
 Юань-ти,D&D Fantasy,dnd-ru-reed,35,0.85,fantasy1,Юань-ти,7|12,23,24,any,Mordenkainen Presents: Monsters of the Multiverse,
 Подменыши,D&D Fantasy,dnd-ru-common,36,0.85,diamond,Подменыши,4|6|12,25,16,river,Eberron: Forge of the Artificer,
 Калаштары,D&D Fantasy,dnd-ru-astral,36,0.85,vesicaPiscis,Калаштары,4|6|9,47,10,,Eberron: Forge of the Artificer,
-Хоравары,D&D Fantasy,dnd-ru-high-elf,36,0.85,oldFrench,Полуэльфы,4|6,27,15,,Eberron: Forge of the Artificer,
+Хоравары,D&D Fantasy,dnd-ru-high-elf,36,0,oldFrench,Полуэльфы,4|6,27,15,,Eberron: Forge of the Artificer,Рассеянные общины в поселениях других культур
 Иноморфы,D&D Fantasy,dnd-ru-tusk,32,0.85,kite,Иноморфы,6|8|9,42,9,inland,Eberron: Forge of the Artificer,
 Кованые,D&D Fantasy,dnd-ru-forge,40,0.85,hexagon,Кованые,4|6|9,47,10,,Eberron: Forge of the Artificer,
-Дампиры,D&D Fantasy,dnd-ru-shade,35,0.85,fantasy4,Дампиры,6|8,34,13,,Ravenloft: The Horrors Within,
-Проклятокровные,D&D Fantasy,dnd-ru-shade,33,0.85,fantasy1,Проклятокровные,7|12,23,24,any,Ravenloft: The Horrors Within,
+Дампиры,D&D Fantasy,dnd-ru-shade,35,0,fantasy4,Дампиры,6|8,34,13,,Ravenloft: The Horrors Within,Рассеянные общины в поселениях других культур
+Проклятокровные,D&D Fantasy,dnd-ru-shade,33,0,fantasy1,Проклятокровные,7|12,23,24,any,Ravenloft: The Horrors Within,Рассеянные общины в поселениях других культур
 Лупины,D&D Fantasy,dnd-ru-tusk,33,0.85,targe,Лупины,6|8|9,42,9,inland,Ravenloft: The Horrors Within,
-Возрождённые,D&D Fantasy,dnd-ru-shade,34,0.85,square,Возрождённые,2|9|10,54,-3,inland,Ravenloft: The Horrors Within,
+Возрождённые,D&D Fantasy,dnd-ru-shade,34,0,square,Возрождённые,2|9|10,54,-3,inland,Ravenloft: The Horrors Within,Рассеянные общины в поселениях других культур
 Астральные эльфы,D&D Fantasy,dnd-ru-astral,39,0.70,noldor,Эльфы,2|9|10,76,0,inland,Spelljammer: Adventures in Space — Astral Adventurer’s Guide,Вершинные обсерватории и астральные гавани
 Автогномы,D&D Fantasy,dnd-ru-forge,40,0.85,hexagon,Автогномы,4|6|9,47,10,,Spelljammer: Adventures in Space — Astral Adventurer’s Guide,
 Гиффы,D&D Fantasy,dnd-ru-forge,37,0.85,pavise,Гиффы,4|5|6,22,16,coast,Spelljammer: Adventures in Space — Astral Adventurer’s Guide,
@@ -71,7 +71,7 @@
 Плазмоиды,D&D Fantasy,dnd-ru-reed,33,0.85,round,Плазмоиды,7|12,23,24,any,Spelljammer: Adventures in Space — Astral Adventurer’s Guide,
 Три-крины,D&D Fantasy,dnd-ru-reed,32,0.85,diamond,Три-крины,1|2|3,42,25,inland,Spelljammer: Adventures in Space — Astral Adventurer’s Guide,
 Локсодоны,D&D Fantasy,dnd-ru-stone,36,0.85,boeotian,Локсодоны,4|6|12,25,16,river,Guildmasters’ Guide to Ravnica,
-Симические гибриды,D&D Fantasy,dnd-ru-wave,38,0.70,vesicaPiscis,Симические гибриды,4|6|12,24,14,lake,Guildmasters’ Guide to Ravnica,Пристани и береговые лаборатории над донными кварталами
+Симические гибриды,D&D Fantasy,dnd-ru-wave,38,0,vesicaPiscis,Симические гибриды,4|6|12,24,14,lake,Guildmasters’ Guide to Ravnica,Рассеянные общины в поселениях других культур
 Ведалкены,D&D Fantasy,dnd-ru-forge,39,0.85,diamond,Ведалкены,4|6|12,25,16,river,Guildmasters’ Guide to Ravnica,
 Леонины,D&D Fantasy,dnd-ru-tusk,33,0.85,boeotian,Леонины,3|4,34,20,inland,Mythic Odysseys of Theros,
 Кендеры,D&D Fantasy,dnd-ru-hearth,33,0.85,heater,Кендеры,4|6|9,47,10,,Dragonlance: Shadow of the Dragon Queen,

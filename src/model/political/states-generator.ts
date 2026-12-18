@@ -29,6 +29,7 @@ import { type Burg, Burgs } from "./burgs-generator";
 import type { Regiment } from "./military-generator";
 import type { Province } from "./provinces-generator";
 import { Provinces } from "./provinces-generator";
+import { getStateFullName } from "./state-names";
 
 export type TariffRule = {
   states: number[] | "all";
@@ -1139,32 +1140,8 @@ class StatesModule {
     };
   }
 
-  getFullName(state: State) {
-    // state forms requiring Adjective + Name, all other forms use scheme Form + Of + Name
-    const adjForms = [
-      "Empire",
-      "Sultanate",
-      "Khaganate",
-      "Shogunate",
-      "Caliphate",
-      "Despotate",
-      "Theocracy",
-      "Oligarchy",
-      "Union",
-      "Confederation",
-      "Trade Company",
-      "League",
-      "Tetrarchy",
-      "Triumvirate",
-      "Diarchy",
-      "Horde",
-      "Marches"
-    ];
-    if (!state.formName) return state.name;
-    if (state.name?.split(" ").includes(state.formName)) return state.name; // an ulus called Nugas Ulus
-    if (!state.name && state.formName) return `The ${state.formName}`;
-    const adjName = adjForms.includes(state.formName) && !/-| /.test(state.name);
-    return adjName ? `${getAdjective(state.name)} ${state.formName}` : `${state.formName} of ${state.name}`;
+  getFullName(state: State): string {
+    return getStateFullName(state);
   }
 
   /** Rename a state; a custom full name or label keeps its pattern when the old name stands in it as a whole word */
@@ -1177,9 +1154,12 @@ class StatesModule {
   setName(stateId: number, { name, meaning }: Named): void {
     const state = this.living(stateId);
     const old = state.name;
+    const generated = state.fullName === this.getFullName(state) || state.fullName === getStateFullName(state, false);
     state.name = requireName(name);
     state.meaning = meaning;
-    state.fullName = replaceWholeWord(state.fullName, old, state.name) ?? this.getFullName(state);
+    state.fullName = generated
+      ? this.getFullName(state)
+      : (replaceWholeWord(state.fullName, old, state.name) ?? this.getFullName(state));
     if (state.label?.text) state.label.text = replaceWholeWord(state.label.text, old, state.name) ?? state.label.text;
   }
 
