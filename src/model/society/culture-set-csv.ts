@@ -185,7 +185,7 @@ export function parseCultureSetCsv(
           .split("|")
           .map(value => {
             if (!/^(?:[1-9]|1[0-2])$/.test(value.trim()))
-              fail("biomes", t("Expected land biome IDs from 1 to 12, separated by |"));
+              fail("biomes", t("Expected land biome IDs from 1 to 12, separated by {{separator}}", { separator: "|" }));
             return Number(value);
           })
       : [];

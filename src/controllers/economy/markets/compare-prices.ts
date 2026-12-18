@@ -16,6 +16,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
@@ -188,9 +189,9 @@ function downloadCsv(): void {
 function rebuildGoodSelect(): void {
   const select = ensureEl<HTMLSelectElement>("marketsGoodCompareSelect");
   const prev = activeGoodId >= 0 ? activeGoodId : +select.value;
-  const sortedGoods = [...options.map.goods].sort((a, b) => a.name.localeCompare(b.name));
+  const sortedGoods = [...options.map.goods].sort((a, b) => goodLabel(a).localeCompare(goodLabel(b)));
   select.innerHTML = sortedGoods
-    .map(g => `<option value="${g.i}" ${g.i === prev ? "selected" : ""}>${escapeHtml(g.name)}</option>`)
+    .map(g => `<option value="${g.i}" ${g.i === prev ? "selected" : ""}>${escapeHtml(goodLabel(g))}</option>`)
     .join("");
   if (prev >= 0 && Goods.get(prev)) {
     activeGoodId = prev;

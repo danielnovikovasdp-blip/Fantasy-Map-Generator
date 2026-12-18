@@ -1,5 +1,6 @@
 import { mean, select } from "d3";
 import { Controllers } from "@/controllers";
+import { routeGroupLabel } from "@/data/id-labels";
 import { type Route, Routes, UNNAMED_ROUTE } from "@/model/economy/routes-generator";
 import { Tags } from "@/model/tags";
 import { getRouteBox } from "@/renderers/draw-routes";
@@ -17,10 +18,12 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { highlightArea } from "@/ui/map/highlight";
+import { routeNameLabel } from "@/ui/route-labels";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 const dialogId = "routesOverview" as const;
 const CSV_COLUMNS = ["Id", "Route", "Group", "Length", "Tags"];
@@ -34,14 +37,14 @@ const columns: EditorColumn<Route>[] = [
     label: t("Route"),
     width: "15em",
     permanent: true,
-    sortBy: route => route.name || "",
+    sortBy: route => routeNameLabel(route.name),
     sortType: "alpha"
   },
   {
     key: "group",
     label: t("Group"),
     width: "7em",
-    sortBy: route => route.group || "",
+    sortBy: route => routeGroupLabel(route.group),
     sortType: "alpha"
   },
   {
@@ -75,7 +78,9 @@ function getFilteredRoutes(): Route[] {
 
   if (!searchText) return routes;
 
-  return routes.filter((route: Route) => Tags.matches(searchText, route.name, route.tags, [route.group]));
+  return routes.filter((route: Route) =>
+    Tags.matches(searchText, routeNameLabel(route.name), route.tags, [route.group, routeGroupLabel(route.group)])
+  );
 }
 
 const routesTable = initEditorTable<Route>({
@@ -168,13 +173,13 @@ function renderRoutesPage(view: TableView<Route>): void {
     lines += /* html */ `<div
         class="states"
         data-id="${route.i}"
-        data-name="${route.name}"
-        data-group="${route.group}"
+        data-name="${escapeHtml(routeNameLabel(route.name))}"
+        data-group="${escapeHtml(route.group)}"
         data-length="${route.length}"
       >
         <span data-tip="${t("Locate on map")}" class="icon-target" data-col="locate"></span>
-        <div data-tip="${t("Name")}" data-col="name">${route.name}</div>
-        <div data-tip="${t("Route group")}" data-col="group">${route.group}</div>
+        <div data-tip="${t("Name")}" data-col="name">${escapeHtml(routeNameLabel(route.name))}</div>
+        <div data-tip="${t("Route group")}" data-col="group">${escapeHtml(routeGroupLabel(route.group))}</div>
         <div data-tip="${t("Route length")}" data-col="length">${length}</div>
         <div data-col="tags">
           <input

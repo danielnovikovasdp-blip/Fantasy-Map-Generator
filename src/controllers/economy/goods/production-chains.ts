@@ -5,6 +5,7 @@ import { goodIconLines } from "@/renderers/draw-goods";
 import type { Good } from "@/types/economy";
 import { Dialog } from "@/ui/dialog/dialog";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { toast } from "@/ui/toasts";
 import { C_12 } from "@/utils/color-utils";
 import { t } from "@/utils/i18n";
@@ -743,12 +744,12 @@ function renderEdge(displayEdge: DisplayEdge, positions: Map<number, Position>):
 
 function renderNodeTooltip(node: GraphNode): string {
   return [
-    t("{{- good}} — base price: {{price}}", { good: node.good.name, price: node.good.value }),
+    t("{{- good}} — base price: {{price}}", { good: goodLabel(node.good), price: node.good.value }),
     ...(node.good.recipes ?? []).map(
       (recipe, index) =>
         `${t("Recipe {{number}}", { number: index + 1 })}: ` +
         Object.entries(recipe)
-          .map(([id, amount]) => `${Goods.get(+id)?.name ?? id} x${amount}`)
+          .map(([id, amount]) => `${goodLabel(Goods.get(+id)) || id} x${amount}`)
           .join(" + ")
     )
   ].join("\n");
@@ -777,7 +778,7 @@ function renderNodeContent(node: GraphNode, displayName: string): string {
 
 function renderNode(node: GraphNode, positions: Map<number, Position>): string {
   const position = positions.get(node.id) ?? { x: node.x, y: node.y };
-  const displayName = truncateGoodName(node.good.name);
+  const displayName = truncateGoodName(goodLabel(node.good));
   const stroke = Goods.getStroke(node.good.color);
   const tooltip = renderNodeTooltip(node);
 

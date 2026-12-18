@@ -22,6 +22,7 @@ import {
   renderProsperityPercent,
   tone
 } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
@@ -109,7 +110,7 @@ function openGoods(stateId: number, kind: GoodsKind): void {
       return [{ goodId, units: count, value, share: (value / total) * 100 }];
     });
   };
-  const name = (row: GoodRow) => Goods.get(row.goodId)?.name ?? "";
+  const name = (row: GoodRow) => goodLabel(Goods.get(row.goodId));
   const columns: EditorColumn<GoodRow>[] = [
     { key: "good", label: t("Good"), width: "11em", permanent: true, sortBy: name, sortType: "alpha" },
     { key: "units", label: t("Units"), width: "5em", sortBy: row => row.units },
@@ -126,7 +127,7 @@ function openGoods(stateId: number, kind: GoodsKind): void {
     row: row => {
       const good = Goods.get(row.goodId)!;
       const badge = `<svg width="1.4em" height="1.4em">${goodBadge(good)}</svg>`;
-      return `<div data-col="good" style="display: flex; align-items: center; gap: 0.2em">${badge}${escapeHtml(good.name)}</div>
+      return `<div data-col="good" style="display: flex; align-items: center; gap: 0.2em">${badge}${escapeHtml(goodLabel(good))}</div>
         <div data-col="units">${rn(row.units, 2)}</div>
         <div data-col="value">${money(row.value)}</div>
         <div data-col="share">${rn(row.share, 1)}%</div>`;

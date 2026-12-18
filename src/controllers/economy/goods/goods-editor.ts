@@ -31,6 +31,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { BADGE_COLORS, bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { goodLabel, goodUnitLabel } from "@/ui/good-labels";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { zoomTo } from "@/ui/map/zoom";
 import { StatusLine } from "@/ui/status-line";
@@ -50,7 +51,7 @@ let filterState: { search: string };
 
 const columns: EditorColumn<Good>[] = [
   { key: "display", width: "1.6em" },
-  { key: "name", label: t("Name"), width: "10em", permanent: true, sortBy: good => good.name, sortType: "alpha" },
+  { key: "name", label: t("Name"), width: "10em", permanent: true, sortBy: goodLabel, sortType: "alpha" },
   {
     key: "type",
     label: t("Type"),
@@ -63,7 +64,7 @@ const columns: EditorColumn<Good>[] = [
     key: "unit",
     label: t("Unit"),
     width: "5.5em",
-    sortBy: good => good.unit ?? "",
+    sortBy: good => goodUnitLabel(good.unit),
     sortType: "alpha",
     tip: sentences(t("Unit of production"), t("Click to sort"))
   },
@@ -198,8 +199,8 @@ function toggleLegend(): void {
   const getItems = () => {
     const selected = options.map.goods.filter(good => good.visible);
     return (selected.length ? selected : [...options.map.goods])
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((good): LegendItem => [good.i, good.color, good.name]);
+      .sort((a, b) => goodLabel(a).localeCompare(goodLabel(b)))
+      .map((good): LegendItem => [good.i, good.color, goodLabel(good)]);
   };
   LegendBoxes.toggle(LEGEND_NAME, getItems, t("No goods to show"));
 }
@@ -282,7 +283,9 @@ function getGoodsData(): Good[] {
   production = getProduction();
   stockData = getAllStockData();
   depositsByGood = countDeposits(); // the Deposits column sorts by it
-  const goods = options.map.goods.filter(good => Tags.matches(filterState.search, good.name, good.tags));
+  const goods = options.map.goods.filter(good =>
+    Tags.matches(filterState.search, goodLabel(good), good.tags, [good.name])
+  );
   return sortDataByColumns(dialogId, goods, columns);
 }
 
@@ -325,9 +328,9 @@ function renderGoodsPage(view: TableView<Good>) {
         <div data-col="display"><input type="checkbox" data-tip="${t("Show this good on the Goods layer")}" class="native goodDisplayed" style="margin: 0; width: 1.2em;" ${good.visible ? "checked" : ""} /></div>
         <div data-col="name" style="display:flex; align-items:center"><svg data-tip="${t("Good icon")}" width="2em" height="2em" class="goodIcon">
           ${goodBadge(good)}
-        </svg><span data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</span></div>
+        </svg><span data-tip="${t("Name")}" class="goodName">${escapeHtml(goodLabel(good))}</span></div>
         <div data-col="type" data-tip="${t("Good types")}" class="goodType">${types.map(renderTypeBadge).join(" ")}</div>
-        <div data-col="unit" data-tip="${t("Unit of production")}" class="goodUnit">${escapeHtml(good.unit ?? "")}</div>
+        <div data-col="unit" data-tip="${t("Unit of production")}" class="goodUnit">${escapeHtml(goodUnitLabel(good.unit))}</div>
         <div data-col="produced" data-tip="${sentences(producedTip, t("Click to see states, provinces and burgs producing this good"))}" class="goodProduced pointer" style="justify-content: flex-end; margin-right: 1em">
           <span>${percentage ? `${rn(totalProduced ? (produced / totalProduced) * 100 : 0, 2)}%` : produced}</span>
           <span style="font-size: 1.5em">⚒</span>
@@ -428,7 +431,7 @@ function openProducersDialog(goodId: number) {
   if (!good) return;
 
   const producers = getProducers(goodId);
-  let message = `<i style="color:#888">${t("Nothing produces {{good}}", { good: good.name })}</i>`;
+  let message = `<i style="color:#888">${t("Nothing produces {{good}}", { good: goodLabel(good) })}</i>`;
   if (producers.length) {
     const columns = "display: grid; grid-template-columns: 1.6em 5em 14em 4em;";
     const header = /*html*/ `
@@ -454,7 +457,7 @@ function openProducersDialog(goodId: number) {
 
   const text = Dialog.message({
     message,
-    title: t("{{- good}} producers", { good: good.name }),
+    title: t("{{- good}} producers", { good: goodLabel(good) }),
     width: "fit-content",
     buttons: [{ label: t("Close") }]
   });
@@ -490,7 +493,7 @@ function openStockDialog(goodId: number) {
 
   const sources = stockData[goodId]?.sources ?? [];
 
-  let message = `<i style="color:#888">${t("No stock of {{good}} in any market", { good: good.name })}</i>`;
+  let message = `<i style="color:#888">${t("No stock of {{good}} in any market", { good: goodLabel(good) })}</i>`;
   if (sources.length) {
     const columns = "display: grid; grid-template-columns: 1.6em 14em 4em;";
     const header = /*html*/ `
@@ -515,7 +518,7 @@ function openStockDialog(goodId: number) {
 
   const text = Dialog.message({
     message,
-    title: t("{{- good}} stock", { good: good.name }),
+    title: t("{{- good}} stock", { good: goodLabel(good) }),
     width: "fit-content",
     buttons: [{ label: t("Close") }]
   });
