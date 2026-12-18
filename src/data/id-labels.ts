@@ -146,6 +146,16 @@ export const STYLE_PRESET_LABELS: Record<string, string> = {
   monochrome: t("Monochrome")
 };
 
+const ROUTE_GROUP_LABELS: Record<string, () => string> = {
+  roads: () => t("Roads"),
+  trails: () => t("Trails"),
+  searoutes: () => t("Sea routes")
+};
+
+export function routeGroupLabel(group: string): string {
+  return Object.hasOwn(ROUTE_GROUP_LABELS, group) ? ROUTE_GROUP_LABELS[group]() : group;
+}
+
 export const DEMAND_CATEGORY_LABELS: Record<DemandCategory, string> = {
   food: t("food"),
   utilities: t("utilities"),

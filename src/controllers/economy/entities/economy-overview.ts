@@ -41,6 +41,7 @@ import {
   taxesOf,
   tone
 } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
@@ -407,7 +408,7 @@ function renderGoods(title: string, values: number[], button = ""): string {
     .map(([goodId, value]) => {
       const good = Goods.get(goodId);
       if (!good) return "";
-      const name = `<svg width="1.4em" height="1.4em">${goodBadge(good)}</svg>${escapeHtml(good.name)}`;
+      const name = `<svg width="1.4em" height="1.4em">${goodBadge(good)}</svg>${escapeHtml(goodLabel(good))}`;
       const bar = `<div class="bar"><div style="width: ${(value / most) * 100}%; background: var(--header)"></div></div>`;
       return `<div class="row"><span class="name">${name}</span>${bar}<span class="right">${formatPrice(value)}</span></div>`;
     })

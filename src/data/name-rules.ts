@@ -7,6 +7,7 @@ const [VOWEL, CONSONANT] = [`[${VOWELS}]`, `[^${VOWELS} +-]`];
 /** How the parts of a name meet, after its base's rules and before the `+` marks go */
 export const JOIN_RULES: SoundRule[] = [
   { match: `(?<=(?!q)${CONSONANT}|qu)${VOWEL}+\\+(?=(?!y${VOWEL})${VOWEL}[^ +-]{0,3}$)`, replace: "" }, // a short vowel ending takes the place of a part's last vowels, but for the u of qu; a y before a vowel is a consonant
+  { match: "(?<=[бвгджзйклмнпрстфхцчшщ])[аеёиоуыэюя]+\\+(?=ия$)", replace: "" },
   { match: "(.)\\+\\1", replace: "$1" } // one letter where two of a kind meet
 ];
 

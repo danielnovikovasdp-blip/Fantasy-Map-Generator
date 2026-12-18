@@ -9,7 +9,6 @@ import {
 import { PerformanceSettings } from "@/app/chrome/performance-settings";
 import { generateMapWithSeed, showSeedHistoryDialog } from "@/app/seed";
 import { Controllers } from "@/controllers";
-import { CULTURE_SETS } from "@/data/culture-sets";
 import { cellsDensityColor, getPointsNumber } from "@/data/graph-density";
 import { heightmapTemplates } from "@/data/heightmap-templates";
 import { isLanguage, LANGUAGES } from "@/data/languages";
@@ -21,6 +20,7 @@ import { Pins } from "@/model/options/pins";
 import { isAutoBurgLimit } from "@/model/political/burgs-generator";
 import { Emblems } from "@/model/political/emblems-generator";
 import { Cultures } from "@/model/society/cultures-generator";
+import { cultureSetSize } from "@/model/society/custom-culture-sets";
 import { EmblemRenderer } from "@/renderers/emblems/renderer";
 import {
   applyPerformancePreset,
@@ -41,6 +41,8 @@ import { Catalog, sentences, t } from "@/utils/i18n";
 import { DEBUG_MODES, log } from "@/utils/logger";
 import { applyOption, ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
+
+import { bindCultureCsv, syncCultureCsv } from "./culture-csv-controls";
 
 interface OptionBinding {
   read: (config: OptionsData) => string | number | null;
@@ -307,7 +309,7 @@ const TEMPLATE = /* html */ `
         <i data-locked="0" id="lock_culturesSet" class="icon-lock-open"></i>
       </td>
       <td>${t("Cultures set")}</td>
-      <td>
+      <td colspan="2">
         <select id="culturesSet" data-option="culturesSet">
           <option value="world" data-max="32" selected>${t("All-world")}</option>
           <option value="european" data-max="21">${t("European")}</option>
@@ -318,8 +320,12 @@ const TEMPLATE = /* html */ `
           <option value="darkFantasy" data-max="18">${t("Dark Fantasy")}</option>
           <option value="random" data-max="100">${t("Random")}</option>
         </select>
+        <div class="cultureCsvActions">
+          <button id="importCultureCsv" type="button">${t("Import CSV")}</button>
+          <button id="exportCultureCsv" type="button" disabled>${t("Export CSV")}</button>
+          <a href="${import.meta.env.BASE_URL}cultures/example.csv" download="example.csv">${t("Example CSV")}</a>
+        </div>
       </td>
-      <td></td>
     </tr>
     <tr data-tip="${t("How places are named: with meanings, or plain names generated or picked from the name base lists")}">
       <td></td>
@@ -539,6 +545,7 @@ loadVoices();
 onPerformanceChange(() => syncOption("performancePreset")); // the preset follows the fields, wherever they change
 
 function addListeners(): void {
+  bindCultureCsv(syncCultures);
   for (const root of [ensureEl("options"), ensureEl(ADVANCED_OPTIONS_ID)]) {
     root.addEventListener("input", onOptionInput);
     root.addEventListener("change", onOptionInput);
@@ -653,7 +660,9 @@ function syncCellsDensity(): void {
 
 /** Cap the cultures slider at what the selected set can give, and show the number that survived it */
 function syncCultures(): void {
-  const max = String(CULTURE_SETS[options.generation.cultures.set]?.max ?? 0);
+  syncCultureCsv();
+  Options.capCultures();
+  const max = String(cultureSetSize(options.generation.cultures.set) ?? 0);
   for (const input of optionInputs("cultures")) {
     input.max = max;
     input.value = String(options.generation.cultures.limit);

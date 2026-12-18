@@ -23,6 +23,14 @@ const custom = (extra: Partial<NameBase> = {}): NameBase => {
   return { ...NameBases.compose("custom", "Custom", [4, 12], names, "l"), ...extra };
 };
 
+it("names lands in the script of their Cyrillic name base", () => {
+  const base = NameBases.compose("cyrillic-land", "Cyrillic", [3, 16], ["Зореводье", "Щелкоклюв", "Синьбор"]);
+  NameBases.add(base);
+  const land = { ...meaning("root-land", "~Заре", "land"), origin: base.id };
+  expect(Meanings.render(land, base.id)).toBe("Зария");
+  expect(Meanings.render(meaning("root-land", "~Frank", "land"), "english")).toBe("Frankland");
+});
+
 describe("notation", () => {
   it("reads back what it writes", () => {
     const said = meaning("owner-generic", "~Eadric", "town");

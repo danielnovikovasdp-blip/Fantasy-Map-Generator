@@ -15,8 +15,9 @@ import type { Burg } from "@/model/political/burgs-generator";
 import { Stability } from "@/model/political/stability";
 import { formatPrice, getDecima, getDistance } from "@/model/units";
 import type { Deal, DealKind, Good, Transaction } from "@/types/economy";
+import { goodLabel, goodUnitLabel } from "@/ui/good-labels";
 import { wiki } from "@/utils/common-utils";
-import { Catalog, sentences, t } from "@/utils/i18n";
+import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
 import { escapeHtml } from "@/utils/string-utils";
@@ -262,15 +263,9 @@ export function tradeCellTips(cell: TradeCell) {
   };
 }
 
-/** The good's unit for a count; unit names are English data, so only English pluralizes them */
-export function unitFor(count: number, unit: string): string {
-  if (!unit || count === 1 || Catalog.language !== "en") return unit;
-  return `${unit}${/(s|x|z|ch|sh)$/.test(unit) ? "es" : "s"}`;
-}
-
 function countUnits(units: number, unit: string): string {
   const count = rn(units, 2);
-  return unit ? `${count} ${unitFor(count, unit)}` : String(count);
+  return unit ? `${count} ${goodUnitLabel(unit, count)}` : String(count);
 }
 
 // Adjustments: one collapsible row with their total, the lines beneath
@@ -451,7 +446,7 @@ export function knownFor(stateId: number): string | null {
     const lean = (value / exports) ** 2 / (world[goodId] / worldTotal);
     if (lean > bestLean) [bestId, bestLean] = [goodId, lean];
   });
-  return Goods.get(bestId)?.name ?? null;
+  return goodLabel(Goods.get(bestId)) || null;
 }
 
 /** The sector whose share of the product most exceeds its share of the world's */
@@ -658,7 +653,7 @@ export function getBurgFigures(burg: Burg, flows = getFlows()): (string | number
     goods
       .flatMap(([goodId, units]) => {
         const good = Goods.get(goodId);
-        return good && units ? [`${good.name}: ${rn(units, 2)}`] : [];
+        return good && units ? [`${goodLabel(good)}: ${rn(units, 2)}`] : [];
       })
       .join("; ");
   return [

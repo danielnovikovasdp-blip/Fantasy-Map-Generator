@@ -9,3 +9,7 @@ export const CULTURE_SETS: Record<string, { name: string; max: number; probabili
   darkFantasy: { name: "Dark Fantasy", max: 18, probability: 3 },
   random: { name: "Random", max: 100, probability: 1 }
 };
+
+export function isCustomCultureSetId(id: string): boolean {
+  return id.startsWith("csv:") && id.length > 4 && id.length <= 204;
+}

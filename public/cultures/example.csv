@@ -1,0 +1,3 @@
+name,set,base,development,weight,shield,ancestry,biomes,height,temperature,water,source,settlement
+"Северные, береговые",Пример CSV,ruthenian,33,1,round,Люди,6|9,26,8,coast,Вымышленный пример,Гавани и прибрежные деревни
+Горные мастера,Пример CSV,english,35,0.8,heater,,4|6,66,5,inland,Вымышленный пример,Перевалы

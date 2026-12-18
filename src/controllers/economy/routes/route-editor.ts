@@ -1,5 +1,6 @@
 import { type D3DragEvent, drag, type Selection, select } from "d3";
 import { Controllers } from "@/controllers";
+import { routeGroupLabel } from "@/data/id-labels";
 import { type Route, type RoutePoint, Routes, UNNAMED_ROUTE } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Tags } from "@/model/tags";
@@ -8,12 +9,14 @@ import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
 import { nameEditButton, noteButton } from "@/ui/dialog/dialog-helpers";
 import { addControlCells, addControlPoints } from "@/ui/map/control-points";
+import { routeNameLabel } from "@/ui/route-labels";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
 import { getSegmentId } from "@/utils/common-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn } from "@/utils/number-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 let selectedRoute: Selection<SVGElement, unknown, HTMLElement, unknown>;
 
@@ -134,13 +137,13 @@ function getRoute(): Route {
 
 function updateRouteData(route: Route): void {
   route.name = route.name || Routes.generateName(route) || UNNAMED_ROUTE;
-  ensureEl("routeName").textContent = route.name;
+  ensureEl("routeName").textContent = routeNameLabel(route.name);
   ensureEl<HTMLInputElement>("routeTags").value = Tags.format(route.tags);
 
   const routeGroup = ensureEl<HTMLSelectElement>("routeGroup");
   routeGroup.options.length = 0;
   for (const group of Object.keys(styles.routes.groups)) {
-    routeGroup.options.add(new Option(group, group, false, group === route.group));
+    routeGroup.options.add(new Option(routeGroupLabel(group), group, false, group === route.group));
   }
 
   updateRouteLength(route);
@@ -273,7 +276,7 @@ function openJoinRoutesDialog(): void {
       r.name = r.name || Routes.generateName(r) || UNNAMED_ROUTE;
       r.length = r.length || Routes.getLength(r.i);
       const length = `${rn(r.length * options.map.units.distance.scale)} ${options.map.units.distance.unit}`;
-      return `<option value="${r.i}">${r.name} (${length})</option>`;
+      return `<option value="${r.i}">${escapeHtml(routeNameLabel(r.name))} (${length})</option>`;
     });
     const text = Dialog.message({
       message: /* html */ `<div>${t("Route to join with")}:
@@ -329,7 +332,7 @@ function editName(): void {
   void Controllers.NameEditor.open({
     entity: `route:${route.i}`,
     owner: "routeEditor",
-    name: route.name ?? "",
+    name: route.name === UNNAMED_ROUTE ? "" : (route.name ?? ""),
     baseId: pack.cultures[pack.cells.culture[route.points[0][2]]]?.base,
     proper: () => Routes.generateName(route) || UNNAMED_ROUTE,
     onApply: ({ name }) => {

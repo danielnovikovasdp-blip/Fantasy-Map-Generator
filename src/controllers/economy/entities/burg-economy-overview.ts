@@ -36,9 +36,9 @@ import {
   tariffCell,
   tone,
   tradeCellTips,
-  tradeColumnTips,
-  unitFor
+  tradeColumnTips
 } from "@/ui/economy-view";
+import { goodLabel, goodUnitLabel } from "@/ui/good-labels";
 import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
@@ -68,7 +68,7 @@ let activeBurgId = 0;
 const dialogId = "burgEconomyOverview" as const;
 const DIALOG_CLASS = "burgEconomyDialog";
 const position = { my: "right top", at: "right-10 top+10", of: "svg" };
-const goodName = (row: HistoryRow) => Goods.get(row.goodId)?.name ?? "";
+const goodName = (row: HistoryRow) => goodLabel(Goods.get(row.goodId));
 const marketName = (row: HistoryRow) => {
   const market = Markets.get(row.marketId);
   return market ? Markets.getName(market) : "";
@@ -214,7 +214,7 @@ function getSummaryRows(burg: Burg): HistoryRow[] {
     return (used.length ? used : recipes)
       .map(recipe =>
         Object.keys(recipe)
-          .map(id => escapeHtml(Goods.get(+id)?.name ?? ""))
+          .map(id => escapeHtml(goodLabel(Goods.get(+id))))
           .join(` ${t("and")} `)
       )
       .join(" / ");
@@ -316,7 +316,7 @@ function renderDecision(candidates: readonly ProductionCandidate[]): string {
   const items = candidates
     .toSorted((a, b) => b.score - a.score)
     .map(candidate => {
-      const name = Goods.get(candidate.goodId)?.name ?? "";
+      const name = goodLabel(Goods.get(candidate.goodId));
       const ingredients = candidate.ingredients
         .map(ingredient => `${rn(ingredient.amount * candidate.units, 2)} ${goodDot(ingredient.goodId)}`)
         .join(", ");
@@ -413,7 +413,7 @@ function renderDemandOptions(options: DemandEntry["options"]): string {
         ? t("from its own market")
         : t("from {{- market}}", { market: loggedMarketName(market) });
     const per = coverage === 1 ? "" : ` (${t("{{coverage}} per unit", { coverage: rn(coverage, 2) })})`;
-    return `<li>${goodDot(goodId)}${escapeHtml(Goods.get(goodId)?.name ?? "")}: ${formatPrice(costPerCoverage)} ${t("per covered need")}${per}, ${where}</li>`;
+    return `<li>${goodDot(goodId)}${escapeHtml(goodLabel(Goods.get(goodId)))}: ${formatPrice(costPerCoverage)} ${t("per covered need")}${per}, ${where}</li>`;
   });
   const more = options.length > 10 ? `<li>${t("and {{count}} more", { count: options.length - 10 })}</li>` : "";
   return `<div>${t("Goods that could cover the need")}:</div><ul>${items.join("")}${more}</ul>`;
@@ -499,7 +499,7 @@ function renderHistoryLine(row: HistoryRow, expandable: boolean): string {
 
   return /* html */ `<tr${row.details ? " data-expandable" : ""}>
       ${expandable ? `<td>${row.details ? '<span class="icon-right-open"></span>' : ""}</td>` : ""}
-      <td data-tip="${row.goodTip ?? typeTip}">${goodDot(row.goodId)}${escapeHtml(good.name)}${badge}</td>
+      <td data-tip="${row.goodTip ?? typeTip}">${goodDot(row.goodId)}${escapeHtml(goodLabel(good))}${badge}</td>
       <td>${renderMarket(row)}</td>
       ${cell(isTrade ? money(row.price!, isSale) : "", tips?.net)}
       ${cell(isTrade ? money(row.carriage, false) || formatPrice(0) : "", tips?.carriage)}
@@ -720,7 +720,7 @@ function renderGoods(goods: [goodId: number, units: number][]): string {
     t("{{good}}: {{amount}} {{unit}} per day", {
       good: good.name,
       amount,
-      unit: unitFor(amount, good.unit)
+      unit: goodUnitLabel(good.unit, amount)
     });
   const shown = sorted
     .slice(0, SHOWN_GOODS)

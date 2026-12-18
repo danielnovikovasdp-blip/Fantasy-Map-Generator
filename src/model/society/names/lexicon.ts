@@ -5,6 +5,7 @@ import { CONCEPTS, type Concept, conceptsOf, type Kind, kindOf, settles } from "
 import { PATTERNS } from "@/data/name-patterns";
 import { DEFAULT_LEXICON } from "@/data/name-rules";
 import type { Derivation, Formant, Grammar, NameBase, Pattern, Template } from "@/types/names";
+import { isCyrillicName } from "@/utils/language-utils";
 import { seeded } from "@/utils/probability-utils";
 import { compileRegex } from "@/utils/string-utils";
 import { Corpora } from "./corpora";
@@ -12,6 +13,7 @@ import { NameBases } from "./name-bases";
 import { Names } from "./names-generator";
 import { NameNotation, STAR } from "./notation";
 
+const CYRILLIC_LAND: Formant[] = [{ form: "ия", position: "last" }];
 const SETTLEMENT_ENDINGS = 3;
 const FLUENT = 2 / 3; // the share of places a base of a real language writes at least
 
@@ -84,7 +86,10 @@ class LexiconModule {
   /** The forms a base, the bases it extends or the shared lexicon hold for a concept */
   authoredForms(base: NameBase, concept: Concept): readonly Formant[] | undefined {
     const own = NameBases.inherited(base, ({ lexicon }) => (lexicon?.[concept]?.length ? lexicon[concept] : undefined));
-    return own ?? DEFAULT_LEXICON[concept];
+    if (own) return own;
+    const names = base.places.names;
+    if (concept === "land" && names.length && names.every(isCyrillicName)) return CYRILLIC_LAND;
+    return DEFAULT_LEXICON[concept];
   }
 
   /** The concepts a base has forms of, its own or inherited */

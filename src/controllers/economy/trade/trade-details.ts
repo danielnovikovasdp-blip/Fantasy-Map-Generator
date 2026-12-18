@@ -31,6 +31,7 @@ import {
   tradeCellTips,
   tradeColumnTips
 } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { zoomTo } from "@/ui/map/zoom";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -260,11 +261,11 @@ function renderTradeDetailsPage(view: TableView<TradeDetailRow>): void {
       formula,
       ...getTradeContext(burgId, marketId, goodId, kind, carriage, tariff)
     });
-    return /* html */ `<div class="states tradeDeal" data-good="${escapeHtml(good.name)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
+    return /* html */ `<div class="states tradeDeal" data-good="${escapeHtml(goodLabel(good))}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
     <svg data-col="icon" data-tip="${t("Good icon")}" width="2em" height="2em" class="goodIcon">
       ${goodBadge(good)}
     </svg>
-    <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</div>
+    <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(goodLabel(good))}</div>
     <div data-col="units" data-tip="${cellTips.units}">${rn(units, 2)}</div>
     <div data-col="net" data-tip="${cellTips.net}">${money(price, isSale)}</div>
     <div data-col="carriage" data-tip="${cellTips.carriage}">${money(carriage, false)}</div>

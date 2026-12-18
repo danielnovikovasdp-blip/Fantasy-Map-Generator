@@ -1,12 +1,13 @@
 import { Controllers } from "@/controllers";
+import { routeGroupLabel } from "@/data/id-labels";
 import type { Route } from "@/model/economy/routes-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Layers } from "@/renderers/layers";
 import { Dialog } from "@/ui/dialog/dialog";
-
 import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 const DEFAULT_GROUPS = ["roads", "trails", "searoutes"];
 
@@ -56,8 +57,8 @@ function addLines(): void {
 
   const lines = Object.keys(styles.routes.groups).map(group => {
     const count = pack.routes.filter((route: Route) => route.group === group).length;
-    return /* html */ `<div data-id="${group}" class="states" style="display: flex; justify-content: space-between;">
-          <span>${group} (${count})</span>
+    return /* html */ `<div data-id="${escapeHtml(group)}" class="states" style="display: flex; justify-content: space-between;">
+          <span>${escapeHtml(routeGroupLabel(group))} (${count})</span>
           <div style="width: auto; display: flex; gap: 0.4em;">
             <span data-tip="${t("Edit style")}" class="editStyle icon-brush pointer" style="font-size: smaller;"></span>
             <span data-tip="${t("Remove")}" class="removeGroup icon-trash pointer"></span>

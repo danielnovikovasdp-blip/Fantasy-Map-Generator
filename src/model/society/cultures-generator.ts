@@ -17,6 +17,8 @@ import { report } from "@/utils/notices";
 import { minmax, rn } from "@/utils/number-utils";
 import { biased, P, ra, rand, rw } from "@/utils/probability-utils";
 import { requireCode, requireName, requireOneOf, requireOrigins } from "@/utils/validation-utils";
+import type { CultureSetRow } from "./culture-set-csv";
+import { cultureSetSize, getCustomCultureSet, restoreCultureSetBases } from "./custom-culture-sets";
 import { Names } from "./names/names-generator";
 import { Population } from "./population-generator";
 
@@ -95,6 +97,21 @@ class CulturesGenerator {
     const bd = (cell: number, biomes: number[], fee = 4) => (biomes.includes(cells.biome[cell]) ? 1 : fee); // biome difference fee
     const sf = (cell: number, fee = 4) =>
       cells.haven[cell] && pack.features[cells.f[cells.haven[cell]]].type !== "lake" ? 1 : fee; // not on sea coast fee
+
+    const customSet = getCustomCultureSet(set);
+    if (customSet) {
+      return customSet.cultures
+        .filter(({ weight }) => weight > 0)
+        .map(({ name, base, development, weight, shield, ancestry, ...preferences }) => ({
+          name,
+          base,
+          development,
+          odd: weight,
+          shield,
+          ...(ancestry ? { ancestry } : {}),
+          sort: this.customCenterScore(preferences)
+        }));
+    }
 
     if (set === "european") {
       return [
@@ -1612,13 +1629,48 @@ class CulturesGenerator {
     ];
   }
 
+  private customCenterScore({
+    biomes,
+    height,
+    temperature,
+    water
+  }: Pick<CultureSetRow, "biomes" | "height" | "temperature" | "water">) {
+    if (!biomes.length && height === undefined && temperature === undefined && !water) return undefined;
+    const { cells, features } = pack;
+    const maxSuitability = max(cells.s) || 1;
+    return (i: number) => {
+      let score = 1 + cells.s[i] / maxSuitability;
+      if (biomes.length && !biomes.includes(cells.biome[i])) score /= 4;
+      if (height !== undefined) score /= 1 + Math.abs(cells.h[i] - height) / 10;
+      if (temperature !== undefined) score /= 1 + Math.abs(grid.cells.temp[cells.g[i]] - temperature) / 5;
+      if (water) {
+        const shore = cells.t[i] === 1;
+        const lake = shore && features[cells.f[cells.haven[i]]]?.type === "lake";
+        const river = Boolean(cells.r[i]);
+        const preferred = {
+          any: shore || river,
+          coast: shore && !lake,
+          lake,
+          river,
+          inland: cells.t[i] > 2 && !river
+        };
+        if (!preferred[water]) score /= 4;
+      }
+      return score;
+    };
+  }
+
   generate() {
-    options.map.cultures.set = options.generation.cultures.set;
+    const requestedSet = options.generation.cultures.set;
+    const set = cultureSetSize(requestedSet) === undefined ? "world" : requestedSet;
+    options.map.cultures.set = set;
+    const customSet = getCustomCultureSet(set);
+    if (customSet) restoreCultureSetBases(customSet);
     this.cells = pack.cells;
     const cultureIds = new Uint16Array(this.cells.i.length); // cell cultures
 
     const culturesInputNumber = options.generation.cultures.limit;
-    const culturesInSetNumber = CULTURE_SETS[options.map.cultures.set]?.max ?? 0;
+    const culturesInSetNumber = cultureSetSize(set) ?? 0;
     let count = Math.min(culturesInputNumber, culturesInSetNumber);
     const populated = this.cells.i.filter((i: number) => this.cells.s[i]); // populated cells
 
@@ -1666,12 +1718,17 @@ class CulturesGenerator {
     }
 
     const selectCultures = (culturesNumber: number): Culture[] => {
-      const defaultCultures = this.getDefault(culturesNumber);
+      let defaultCultures = this.getDefault(culturesNumber);
       const cultures: Culture[] = [];
 
       pack.cultures?.forEach(culture => {
         if (culture.lock && !culture.removed) cultures.push(culture);
       });
+
+      if (customSet && cultures.length) {
+        const keptNames = new Set(cultures.map(culture => culture.name.normalize("NFC").toLowerCase()));
+        defaultCultures = defaultCultures.filter(culture => !keptNames.has(culture.name.toLowerCase()));
+      }
 
       if (!cultures.length) {
         if (culturesNumber === defaultCultures.length) return defaultCultures as Culture[];

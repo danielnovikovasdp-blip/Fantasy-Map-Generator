@@ -79,6 +79,19 @@ describe("StatesModule.generateDiplomacy", () => {
   });
 });
 
+describe("StatesModule.getFullName", () => {
+  it.each([
+    ["Орголия", "Kingdom", "Королевство Орголия"],
+    ["Уголия", "Empire", "Империя Уголия"],
+    ["Щелокия", "Grand Duchy", "Великое герцогство Щелокия"],
+    ["Северный Край", "Содружество", "Содружество Северный Край"],
+    ["Aster", "Kingdom", "Kingdom of Aster"]
+  ])("formats %s with %s", (name, formName, expected) => {
+    const state = { name, formName } as Parameters<typeof States.getFullName>[0];
+    expect(States.getFullName(state)).toBe(expected);
+  });
+});
+
 describe("StatesModule.rename", () => {
   const state = (fields: object) => ({ i: 1, name: "Old", formName: "Empire", ...fields });
 
@@ -104,6 +117,15 @@ describe("StatesModule.rename", () => {
     States.rename(1, "Nova");
     expect(pack.states[1].fullName).toBe(States.getFullName(pack.states[1]));
     expect(pack.states[1].fullName).not.toContain("Oldish");
+  });
+
+  it("rebuilds an English-generated title when the state is renamed in Cyrillic", () => {
+    globalThis.pack = {
+      events: [],
+      states: [{ i: 0 }, state({ formName: "Kingdom", fullName: "Kingdom of Old" })]
+    } as any;
+    States.rename(1, "Зарелия");
+    expect(pack.states[1].fullName).toBe("Королевство Зарелия");
   });
 
   it("rejects removed states", () => {

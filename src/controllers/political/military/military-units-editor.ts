@@ -23,6 +23,7 @@ import {
   renderEditorPagination,
   type TableView
 } from "@/ui/dialog/table";
+import { goodLabel } from "@/ui/good-labels";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl } from "@/utils/node-utils";
@@ -261,7 +262,7 @@ function onCellClick(event: Event): void {
     pickLimitation({
       title: t("Unit goods"),
       heading: t("Goods that equip the unit"),
-      items: options.map.goods,
+      items: options.map.goods.map(good => ({ ...good, name: goodLabel(good) })),
       allowed: row.unit.goods ?? [],
       exact: true,
       badge: item => getGoodBadge(item as Good),
@@ -396,7 +397,12 @@ const getGoodsBadges = (goods?: number[]): string => {
 };
 
 const getGoodsTitle = (goods?: number[]): string =>
-  goods?.length ? limitationTip(goods, options.map.goods) : t("none");
+  goods?.length
+    ? limitationTip(
+        goods,
+        options.map.goods.map(good => ({ i: good.i, name: goodLabel(good) }))
+      )
+    : t("none");
 
 const showPower = (unit: Parameters<typeof getUnitPower>[0]): string => {
   const power = getUnitPower(unit);

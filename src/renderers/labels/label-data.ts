@@ -8,6 +8,7 @@ import type { Province } from "@/model/political/provinces-generator";
 import type { State } from "@/model/political/states-generator";
 import type { LabelData } from "@/renderers/labels/labels";
 import type { Point } from "@/types/global";
+import { routeNameLabel } from "@/ui/route-labels";
 import { fitStateLabel } from "./fit-state-label";
 
 /** A label without its geometry: what search and lists need, and all that is cheap to build */
@@ -137,7 +138,7 @@ function buildRouteLabel(route: Route, geometry: boolean): LabelData | undefined
     id: `routeLabel${route.i}`,
     entityId: route.i,
     type: "route",
-    text: route.label?.text ?? route.name,
+    text: route.label?.text ?? routeNameLabel(route.name),
     group: route.label?.group || "route",
     anchor: getMiddlePoint(route.points),
     pathPoints: customPath ?? defaultPath

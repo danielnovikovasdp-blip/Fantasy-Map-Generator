@@ -8,6 +8,7 @@ import { convertTemperature, formatPrice, getArea, getAreaUnit, getHeight, getPr
 import { Csv } from "@/services/io/csv";
 import { getFileName } from "@/services/io/file-name";
 import { Dialog } from "@/ui/dialog/dialog";
+import { goodLabel } from "@/ui/good-labels";
 import { toast } from "@/ui/toasts";
 import { downloadFile } from "@/utils/file-utils";
 import { isWater } from "@/utils/height-utils";
@@ -962,11 +963,11 @@ function marketColorsGetter(): Record<string, string> {
 }
 
 function goodNameGetter(i: string | number): string {
-  return Goods.get(+i)?.name || EMPTY_NAME;
+  return goodLabel(Goods.get(+i)) || EMPTY_NAME;
 }
 
 function goodColorsGetter(): Record<string, string> {
-  return Object.fromEntries(options.map.goods.map(g => [g.name || EMPTY_NAME, g.color || NEUTRAL_COLOR]));
+  return Object.fromEntries(options.map.goods.map(g => [goodLabel(g) || EMPTY_NAME, g.color || NEUTRAL_COLOR]));
 }
 
 function getCellProductionByGood(cellId: number, rural: Record<number, number>[]): Record<number, number> {
