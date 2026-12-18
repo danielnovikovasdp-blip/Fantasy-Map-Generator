@@ -114,3 +114,29 @@ test("imports CSV presets without touching the map, then applies and exports the
   expect((await mapCultureNames()).slice(1)).toContain("Quenian");
   expect(errors).toEqual([]);
 });
+
+test("imports the classic TXT with Cyrillic name bases on a clean profile", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/?seed=culture-classic&width=1280&height=720");
+  await waitForMap(page);
+  await openTab(page, "options");
+
+  const currentMap = await page.evaluate(() => options.map.cultures.set);
+  await pickCsv(page, asset("dnd-classic-ru.txt"));
+  const sets = page.locator("#culturesSet");
+  await expect(sets.locator("option", { hasText: "D&D Classic" })).toHaveCount(1);
+  expect(await page.evaluate(() => options.map.cultures.set)).toBe(currentMap);
+  expect(await page.evaluate(() => options.map.nameBases)).toEqual([]);
+
+  await sets.selectOption({ label: "D&D Classic" });
+  await expect(page.locator("#culturesOutput")).toHaveAttribute("max", "16");
+  await regenerateCultures(page);
+  await expect.poll(() => page.evaluate(() => options.map.cultures.set)).toBe("csv:d&d classic");
+  const cultures = await page.evaluate(() =>
+    pack.cultures.slice(1).map(({ name, base, development }) => ({ name, base, development }))
+  );
+  expect(cultures).toContainEqual({ name: "Люди", base: "dnd-ru-common", development: 36 });
+  expect(cultures.every(({ base }) => base.startsWith("dnd-ru-"))).toBe(true);
+  expect(await page.evaluate(() => options.map.nameBases.find(({ id }) => id === "dnd-ru-common")?.places.names))
+    .toContain("Зореводье");
+});

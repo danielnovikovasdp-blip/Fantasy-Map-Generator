@@ -10,7 +10,7 @@ export function bindCultureCsv(onImport: () => void): void {
   let input: HTMLInputElement | undefined;
   ensureEl("importCultureCsv").addEventListener("click", () => {
     if (!input) {
-      const picker = createFileInput(".csv,text/csv");
+      const picker = createFileInput(".csv,.txt,text/csv,text/plain");
       picker.id = "cultureCsvFile";
       picker.addEventListener("change", () => {
         const file = picker.files?.[0];
@@ -53,7 +53,7 @@ async function importFile(file: File, onImport: () => void): Promise<void> {
     } catch {
       throw new Error(t("Cannot read the CSV file as UTF-8"));
     }
-    const name = importCultureSet(data, file.name);
+    const name = await importCultureSet(data, file.name);
     onImport();
     toast(t("Culture set imported — {{name}}", { name }), "success");
   } catch (error) {

@@ -53,13 +53,19 @@ describe("culture set CSV", () => {
     const bases = JSON.parse(readFileSync(new URL("dnd-fantasy-ru-names.json", dir), "utf-8")).map((base: unknown) =>
       NAME_BASE_SCHEMA.parse(base)
     );
-    const dnd = parseCultureSetCsv(readFileSync(new URL("dnd-fantasy-ru.csv", dir), "utf-8"), "", id =>
-      bases.some((base: { id: string }) => base.id === id)
-    );
+    const hasBase = (id: string) => bases.some((base: { id: string }) => base.id === id);
+    const dnd = parseCultureSetCsv(readFileSync(new URL("dnd-fantasy-ru.csv", dir), "utf-8"), "", hasBase);
     expect(dnd.name).toBe("D&D Fantasy");
     expect(dnd.cultures).toHaveLength(100);
     expect(dnd.cultures.every(culture => culture.source && /[А-Яа-яЁё]/.test(culture.name))).toBe(true);
     expect(new Set(dnd.cultures.map(culture => culture.base)).size).toBe(bases.length);
+    const classic = parseCultureSetCsv(readFileSync(new URL("dnd-classic-ru.txt", dir), "utf-8"), "", hasBase);
+    expect(classic.name).toBe("D&D Classic");
+    expect(classic.cultures).toHaveLength(16);
+    expect(classic.cultures.every(({ source }) => !/Spelljammer|Eberron|Warcraft/.test(source))).toBe(true);
+    expect(Math.min(...classic.cultures.map(({ development }) => development))).toBe(32);
+    expect(Math.max(...classic.cultures.map(({ development }) => development))).toBe(38);
+
     expect(parseCultureSetCsv(readFileSync(new URL("example.csv", dir), "utf-8"), "").cultures).toHaveLength(2);
   });
 });

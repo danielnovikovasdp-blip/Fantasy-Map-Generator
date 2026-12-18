@@ -54,13 +54,33 @@ export function cultureSetSize(id: string): number | undefined {
   return Object.hasOwn(CULTURE_SETS, id) ? CULTURE_SETS[id].max : getCustomCultureSet(id)?.cultures.length;
 }
 
-export function importCultureSet(csv: string, filename: string): string {
-  const set = parseCultureSetCsv(csv, filename.replace(/\.csv$/i, "").replace(/_/g, " "), id => NameBases.has(id));
+async function loadDndNameBases(): Promise<Map<string, NameBase>> {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}cultures/dnd-fantasy-ru-names.json`);
+    if (!response.ok) throw new Error(`Name bases request failed (${response.status})`);
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) throw new Error("Expected a list of name bases");
+    const bases = data.map(base => NAME_BASE_SCHEMA.parse(base));
+    return new Map(bases.map(base => [base.id, base]));
+  } catch (error) {
+    log.warn("Cannot load bundled D&D name bases", error);
+    return new Map();
+  }
+}
+
+export async function importCultureSet(csv: string, filename: string): Promise<string> {
+  const fallbackName = filename.replace(/\.(?:csv|txt)$/i, "").replace(/_/g, " ");
+  const set = parseCultureSetCsv(csv, fallbackName);
+  const needsBundledBases = set.cultures.some(({ base }) => base.startsWith("dnd-ru-") && !NameBases.has(base));
+  const bundled = needsBundledBases ? await loadDndNameBases() : new Map<string, NameBase>();
+  const hasBase = (id: string) => NameBases.has(id) || bundled.has(id);
+  if (set.cultures.some(({ base }) => !hasBase(base))) parseCultureSetCsv(csv, fallbackName, hasBase);
+
   const bases = new Map<string, NameBase>();
   for (const culture of set.cultures) {
     let id: string | undefined = culture.base;
     while (id && !bases.has(id) && !NameBases.isBuiltIn(id)) {
-      const base = NameBases.find(id);
+      const base: NameBase | undefined = NameBases.find(id) ?? bundled.get(id);
       if (!base) break;
       bases.set(id, base);
       id = base.extends;

@@ -1,0 +1,17 @@
+﻿name,set,base,development,weight,shield,ancestry,biomes,height,temperature,water,source,settlement
+Люди,D&D Classic,dnd-ru-common,36,1,heater,Люди,4|6,27,15,,Player’s Handbook (2024),
+Горные дварфы,D&D Classic,dnd-ru-stone,38,1,erebor,Дварфы,2|9|10,76,0,inland,Player’s Handbook (2024); Player’s Handbook (2014),
+Высшие эльфы,D&D Classic,dnd-ru-high-elf,38,1,noldor,Эльфы,6|8,34,13,,Player’s Handbook (2024),
+Лесные эльфы,D&D Classic,dnd-ru-green,33,1,fantasy5,Эльфы,6|8|9,42,9,inland,Player’s Handbook (2024),
+Полурослики,D&D Classic,dnd-ru-hearth,34,1,round,Полурослики,4|6|12,25,16,river,Player’s Handbook (2024),
+Орки,D&D Classic,dnd-ru-tusk,32,1,urukHai,Орки,3|4,34,20,inland,Player’s Handbook (2024),
+Драконорождённые,D&D Classic,dnd-ru-drake,36,1,fantasy3,Драконорождённые,3|4|6,45,18,,Player’s Handbook (2024),
+Гномы,D&D Classic,dnd-ru-hearth,37,1,oval,Гномы,4|6|8,42,10,,Player’s Handbook (2024),
+Тифлинги,D&D Classic,dnd-ru-ember,36,1,fantasy4,Тифлинги,4|6,28,17,river,Player’s Handbook (2024),
+Гоблины,D&D Classic,dnd-ru-goblin,32,1,moriaOrc,Гоблиноиды,4|6|9,47,10,,Mordenkainen Presents: Monsters of the Multiverse,
+Дроу,D&D Classic,dnd-ru-deep,37,1,hessen,Эльфы,2|6|9,62,8,inland,Player’s Handbook (2024),Входы в Подземье у отвесных склонов
+Холмовые дварфы,D&D Classic,dnd-ru-stone,36,1,swiss,Дварфы,4|6|9,47,10,,Player’s Handbook (2024); Player’s Handbook (2014),
+Полуэльфы,D&D Classic,dnd-ru-high-elf,36,1,oldFrench,Полуэльфы,4|6|12,25,16,river,Player’s Handbook (2014),
+Полуорки,D&D Classic,dnd-ru-tusk,34,1,kite,Полуорки,4|6|9,47,10,,Player’s Handbook (2014),
+Голиафы,D&D Classic,dnd-ru-wind,32,1,pavise,Голиафы,2|9|10,76,0,inland,Player’s Handbook (2024),
+Аасимары,D&D Classic,dnd-ru-astral,36,1,renaissance,Аасимары,4|6|9,47,10,,Player’s Handbook (2024),

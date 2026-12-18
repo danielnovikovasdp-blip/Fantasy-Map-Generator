@@ -41,7 +41,7 @@ it("recomputes a renamed culture's code without clashing with other cultures", (
   expect(() => Cultures.rename(5, "X")).toThrow("Culture 5 does not exist");
 });
 
-it("ranks centers by the imported biome, elevation, temperature and water preferences", () => {
+it("ranks centers by the imported biome, elevation, temperature and water preferences", async () => {
   const storage = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => storage.get(key) ?? null,
@@ -59,7 +59,7 @@ it("ranks centers by the imported biome, elevation, temperature and water prefer
   };
   vi.stubGlobal("pack", { cells, features: [{ type: "ocean" }] });
   vi.stubGlobal("grid", { cells: { temp: [15, 15, 15, -5, 15] } });
-  importCultureSet("name,biomes,height,temperature,water\nБереговые,6,32,15,coast", "Test.csv");
+  await importCultureSet("name,biomes,height,temperature,water\nБереговые,6,32,15,coast", "Test.csv");
 
   const [culture] = Cultures.getDefault(1, "csv:test");
   const sort = culture.sort!;
