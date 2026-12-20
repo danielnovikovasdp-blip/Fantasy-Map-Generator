@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, expect, it } from "vitest";
+import { parseCultureSetCsv } from "@/model/society/culture-set-csv";
 import { NameBases } from "@/model/society/names/name-bases";
+import { Names } from "@/model/society/names/names-generator";
+import { Toponyms } from "@/model/society/names/toponyms-generator";
 import { Dialog } from "@/ui/dialog/dialog";
 import { DIALOGS_MARKUP } from "@/ui/dialog/dialog-testing";
 import { NamesbaseFile } from "./namesbase-file";
@@ -20,6 +25,42 @@ it("reads back what it writes, a list or a single base", () => {
 it("reads every shipped base back as it is", async () => {
   await NameBases.loadAll();
   expect(NamesbaseFile.parse(NamesbaseFile.format(NameBases.loaded()))).toEqual(NameBases.loaded());
+});
+
+it("imports the Russian fantasy TXT and uses its complete names for D&D Classic", () => {
+  const asset = (file: string) => readFileSync(resolve("public/cultures", file), "utf-8");
+  const bases = NamesbaseFile.parse(asset("russian-fantasy-names.txt"));
+  const ids = new Set(bases.map(({ id }) => id));
+  const classic = parseCultureSetCsv(asset("dnd-classic-ru.csv"), "", id => ids.has(id));
+  expect(ids).toEqual(new Set(classic.cultures.map(({ base }) => base)));
+
+  const previous = options.map.nameBases;
+  options.map.nameBases = NamesbaseFile.merge(bases, false);
+  try {
+    const allNames = new Set<string>();
+    for (const { id, places, waters } of bases) {
+      expect(places.names.length).toBeGreaterThanOrEqual(100);
+      const waterNames = waters?.names ?? [];
+      expect(waterNames).toHaveLength(15);
+      for (const name of [...places.names, ...waterNames]) {
+        expect(name).toMatch(/^[А-ЯЁ][а-яё]*(?:[ -][а-яё]+)*$/);
+        const key = name.toLowerCase().replaceAll("ё", "е");
+        expect(allNames.has(key)).toBe(false);
+        allNames.add(key);
+      }
+
+      const taken = new Set(places.names);
+      const burg = { i: 1, cell: 0, x: 0, y: 0, capital: 1 };
+      for (const name of places.names) {
+        taken.delete(name);
+        expect(Toponyms.burg(burg, { baseId: id, burgs: [], taken }).name).toBe(name);
+        taken.add(name);
+      }
+      expect(waterNames).toContain(Names.getWater(id));
+    }
+  } finally {
+    options.map.nameBases = previous;
+  }
 });
 
 it("reads an older file a line a base and tells which lines are broken", () => {
