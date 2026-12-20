@@ -462,6 +462,25 @@ describe("BurgsModule.parseStoredGroups", () => {
 });
 
 describe("BurgsModule.defineGroup", () => {
+  it("uses the relative population limit for hamlets and keeps their priority over villages", () => {
+    vi.stubGlobal("pack", { cells: { biome: [6], religion: [1] } });
+    const previous = options.map.burgs.groups;
+    options.map.burgs.groups = Burgs.getDefaultGroups();
+    try {
+      const populations = [0.8, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 6, 12];
+      const other = { i: 1, cell: 0, x: 0, y: 0 };
+      const hamlet: Burg = { ...other, population: 1 };
+      const village: Burg = { ...other, population: 1.1 };
+      Burgs.defineGroup(hamlet, populations);
+      Burgs.defineGroup(village, populations);
+      expect(hamlet.group).toBe("hamlet");
+      expect(village.group).toBe("village");
+    } finally {
+      options.map.burgs.groups = previous;
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("assigns burgs only to groups whose state, culture and religion limits they meet", async () => {
     await import("./burgs-generator");
     globalThis.pack = { cells: { biome: [0, 0, 0], religion: [0, 1, 2] } } as any;
@@ -483,6 +502,27 @@ describe("BurgsModule.defineGroup", () => {
     expect(groupOf({ cell: 2, culture: 2, state: 1 })).toBe("pious");
     expect(groupOf({ cell: 1, culture: 2, state: 1 })).toBe("town");
   });
+});
+
+it("upgrades the stock group rules from older profiles and preserves custom lists", () => {
+  const defaults = Burgs.getDefaultGroups();
+  const [capital, city, fort, monastery, caravanserai, tradingPost, hamlet, village, town] = defaults;
+  const legacy = [
+    capital,
+    city,
+    fort,
+    { ...monastery, maxPercentile: undefined, max: 0.8 },
+    caravanserai,
+    { ...tradingPost, max: 0.8, biomes: [5, 6, 7, 8, 9, 10, 11, 12] },
+    village,
+    { ...hamlet, maxPercentile: undefined, max: 0.1 },
+    town
+  ];
+  expect(Burgs.upgradeStockGroups(legacy)).toEqual(defaults);
+  const saved = legacy.map(rule => ({ isDefault: false, removed: false, features: {}, ...rule }));
+  expect(Burgs.upgradeStockGroups(saved)).toEqual(defaults);
+  const custom = [...legacy.slice(0, -1), { ...town, name: "custom" }];
+  expect(Burgs.upgradeStockGroups(custom)).toBe(custom);
 });
 
 describe("BurgModule.rename", () => {

@@ -19,7 +19,7 @@ function editBurgGroups(): void {
   if (options.app.mode) return;
   Dialog.closeAll(".stable");
   renderDialog();
-  addRows();
+  addRows(Burgs.upgradeStockGroups(options.map.burgs.groups));
 
   Dialog.open("burgGroupsEditor", {
     title: t("Configure burg groups"),
@@ -68,7 +68,7 @@ function renderDialog(): void {
             <th data-tip="${t("Rendering order: higher values are rendered on top")}">${t("Order")}</th>
             <th data-tip="${t("Group name")}">${t("Name")}</th>
             <th data-tip="${t("Burg preview generator")}">${t("Preview generator")}</th>
-            <th data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}" colspan="3">${t("Population")}</th>
+            <th data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}" colspan="4">${t("Population")}</th>
             <th data-tip="${t("Select allowed biomes")}">${t("Biomes")}</th>
             <th data-tip="${t("Select allowed states")}">${t("States")}</th>
             <th data-tip="${t("Select allowed cultures")}">${t("Cultures")}</th>
@@ -84,6 +84,8 @@ function renderDialog(): void {
         <tbody id="burgGroupsBody"></tbody>
       </table>
     </form>
+    <label><input id="burgGroupsPlaceSmallSites" type="checkbox" class="native" />
+      ${t("Place temples and local trading squares for small settlements")}</label>
     <div style="padding: 0.5em 0; font-style: italic;">
       ${t("Burg population is calculated as {{formula}}, see the {{- editor}}.", {
         formula: "value * population_point * urbanization_rate",
@@ -136,7 +138,7 @@ function closeBurgGroupsEditor(): void {
   Dialog.destroy("burgGroupsEditor");
 }
 
-function addRows(groups: BurgGroup[] = options.map.burgs.groups): void {
+function addRows(groups: BurgGroup[]): void {
   const rows = groups.map(createRow);
   ensureEl("burgGroupsBody").innerHTML = rows.join("");
 }
@@ -158,6 +160,7 @@ function createRow(group: BurgGroup): string {
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="min" min="0" step="any" value="${group.min || ""}" /></td>
       <td data-tip="${t("Set min and max population constraint in population points (see the multiplier in Units Editor)")}"><input type="number" name="max" min="0" step="any" value="${group.max || ""}" /></td>
       <td data-tip="${t("Set population percentile: 0-100, where 90 means the burg must have a population higher than 90% of all burgs")}"><input type="number" name="percentile" min="0" max="100" step="any" value="${group.percentile || ""}" /></td>
+      <td data-tip="${t("Maximum population percentile. A value of 15 limits the group to the smallest 15% of settlements")}"><input type="number" name="maxPercentile" min="0" max="100" step="any" value="${group.maxPercentile ?? ""}" /></td>
       <td data-tip="${t("Select allowed biomes")}">
         <input type="hidden" name="biomes" value="${group.biomes || ""}">
         <button type="button" style="width: 100%" name="biomes">${group.biomes ? t("Some") : t("All")}</button>
@@ -359,6 +362,7 @@ function rowToGroup(row: Element): BurgGroup {
     const value = input(name).value;
     return value ? value.split(",").map(Number) : undefined;
   };
+  const maxPercentile = input("maxPercentile").valueAsNumber;
 
   return {
     name: input("name").value,
@@ -369,6 +373,7 @@ function rowToGroup(row: Element): BurgGroup {
     min: getConstraint("min"),
     max: getConstraint("max"),
     percentile: getConstraint("percentile"),
+    maxPercentile: Number.isNaN(maxPercentile) ? undefined : maxPercentile,
     features: getFeatures(input("features").value),
     biomes: getLimitation("biomes"),
     states: getLimitation("states"),
@@ -396,10 +401,7 @@ function submitForm(event: Event): void {
   options.map.burgs.groups = rows.map(rowToGroup);
   Options.save(); // the set is this map's, and what the next map starts from
 
-  // put burgs to new groups
-  const validBurgs = pack.burgs.filter(b => b.i && !b.removed);
-  const populations = validBurgs.map(b => b.population!).sort((a, b) => a - b);
-  validBurgs.forEach(burg => void Burgs.defineGroup(burg, populations));
+  Burgs.assignGroups(ensureEl<HTMLInputElement>("burgGroupsPlaceSmallSites").checked);
   Labels.ensureBurgLabelGroups();
   StylePresetsService.ensureGroupStyles(); // label and icon styles for new groups
 

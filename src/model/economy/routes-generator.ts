@@ -224,10 +224,10 @@ class RoutesModule {
       route.label.text = replaceWholeWord(route.label.text, old ?? "", route.name) ?? route.label.text;
   }
 
-  regenerate(): void {
+  regenerate(nameRoutes = true): void {
     const lockedRoutes = pack.routes.filter(route => route.lock).map((route, index) => ({ ...route, i: index }));
     this.generate(lockedRoutes, Math.random());
-    this.defineNames();
+    if (nameRoutes) this.defineNames();
   }
 
   /** Name the routes that have no name: after the burgs they are named for have theirs */

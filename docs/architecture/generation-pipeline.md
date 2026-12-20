@@ -77,9 +77,10 @@ bases the cultures use; a pinned name stays.
 | Settlement & politics    | `burgs`, `states`, `routes`                     | `pack.burgs` with capitals named, `pack.states` named after them, `pack.routes` |
 | Development              | `development`                                   | `cells.development` (see [development](../domain/development.md))               |
 | Religions                | `religions`                                     | `pack.religions`                                                                |
-| Specification            | `burgsSpecify`, `routeNames`, `stateStatistics`, `stateForms` | burg types and groups, then burg names, which say what a burg's group is, and route names after them; state stats and forms (tribal titles read `cells.development`) |
+| Settlement details       | `burgDetails`, `stateStatistics`, `stateForms` | populations and buildings, then state statistics, forms and market fees |
+| Settlement groups        | `markets`, `burgGroups`, `burgNames`, `routeNames` | markets add plazas before groups are assigned, and the groups inform settlement names |
 | Provinces                | `provinces`, `provincePoles`                    | `pack.provinces`                                                                |
-| Economy                  | `markets`, `production`, `taxes`                | `pack.markets`, `cells.market`, `pack.deals`, burg/state treasuries             |
+| Economy                  | `production`, `taxes`                           | `pack.deals` and burg/state treasuries |
 | Overlays                 | `military`, `markers`, `zones`, `addedLabels`   | regiments, markers, zones, labels                                               |
 | Finalise                 | `journeys`, `legends`                           | journeys, empty legend boxes                                                    |
 
@@ -124,14 +125,15 @@ flowchart TD
     states["states<br/><i>writes: pack.states</i>"]
     routes["routes<br/><i>writes: pack.routes</i>"]
     relig["religions<br/><i>writes: pack.religions</i>"]
-    spec["burgsSpecify + routeNames + stateStatistics + stateForms"]
+    spec["burgDetails + stateStatistics + stateForms"]
+    groups["markets + burgGroups + burgNames + routeNames"]
     prov["provinces + provincePoles<br/><i>writes: pack.provinces</i>"]
     dev["development<br/><i>writes: cells.development</i>"]
-    econ["markets + production + taxes<br/><i>writes: pack.markets, deals, cells.market</i>"]
+    econ["production + taxes<br/><i>writes: pack.deals and treasuries</i>"]
     mil["military + markers + zones + addedLabels"]
     journeys["journeys + legends"]
 
-    gg --> hm --> mg --> lakes --> coord --> temp --> prec --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> states --> routes --> dev --> relig --> spec --> prov --> econ --> mil --> journeys
+    gg --> hm --> mg --> lakes --> coord --> temp --> prec --> repack --> ruler --> rivers --> biomes --> fg --> ice --> goods --> rank --> cult --> bases --> names --> burgs --> states --> routes --> dev --> relig --> spec --> groups --> prov --> econ --> mil --> journeys
 
     %% cross-step (non-adjacent) global dependencies
     hm -. "grid.cells.h" .-> temp
@@ -155,6 +157,7 @@ flowchart TD
     states -. "pack.states" .-> prov
     states -. "pack.states" .-> econ
     goods -. "options.map.goods" .-> econ
+    groups -. "pack.markets, cells.market" .-> econ
     routes -. "pack.routes" .-> econ
 ```
 

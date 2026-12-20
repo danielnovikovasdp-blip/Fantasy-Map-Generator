@@ -89,7 +89,7 @@ A numeral stands in the modifier slot: `modifier-generic: three, tower` gives Th
 | Entity   | Named in                                 | Base it is coined in                         | What it says                                                                                    |
 | -------- | ---------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Capital  | `Burgs.generate`                         | its culture's                                | as a burg; it is always a `city`                                                                |
-| Burg     | `Burgs.specify`, once its group is known | its culture's                                | always a meaning, see below                                                                     |
+| Burg     | `Burgs.nameNew`, once its group is known | its culture's                                | always a meaning, see below                                                                     |
 | State    | `States.generate`                        | its culture's                                | a land around a root or a modifier, never a bare name                                           |
 | Province | `Provinces.generate`                     | the local culture's; a colony's, its state's | its burg's meaning, or a land as a state is; a colony is new + its state's or a province's name |
 | River    | `Rivers.specify`, before burgs           | the culture's at its mouth                   | half are proper names, off the base's list of waters; half say what the water looks like        |

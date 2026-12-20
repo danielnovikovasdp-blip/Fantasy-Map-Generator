@@ -22,7 +22,7 @@ import type { IconSet } from "@/types/icons";
 import type { Meaning, Named } from "@/types/names";
 import { log } from "@/utils/logger";
 import { minmax, normalize, rn } from "@/utils/number-utils";
-import { each, gauss, P } from "@/utils/probability-utils";
+import { each, gauss, P, seededRandom } from "@/utils/probability-utils";
 import { safeParseJSON } from "@/utils/string-utils";
 import { requireAdjustments, requireName, requireOneOf } from "@/utils/validation-utils";
 
@@ -484,7 +484,7 @@ class BurgModule {
         active: true,
         features: { temple: true, walls: false, plaza: false, port: false },
         order: 5,
-        max: 0.8
+        maxPercentile: 40
       },
       {
         name: "caravanserai",
@@ -498,9 +498,15 @@ class BurgModule {
         name: "trading_post",
         active: true,
         order: 3,
-        features: { plaza: true },
-        max: 0.8,
-        biomes: [5, 6, 7, 8, 9, 10, 11, 12]
+        features: { plaza: true }
+      },
+      {
+        name: "hamlet",
+        active: true,
+        order: 1,
+        features: { plaza: false },
+        maxPercentile: 15,
+        preview: "watabou-village"
       },
       {
         name: "village",
@@ -511,14 +517,6 @@ class BurgModule {
         preview: "watabou-village"
       },
       {
-        name: "hamlet",
-        active: true,
-        order: 1,
-        features: { plaza: false },
-        max: 0.1,
-        preview: "watabou-village"
-      },
-      {
         name: "town",
         active: true,
         order: 7,
@@ -526,6 +524,33 @@ class BurgModule {
         preview: "watabou-city"
       }
     ];
+  }
+
+  /** Upgrade the old stock rules on regeneration, preserving edited lists. */
+  upgradeStockGroups(groups: BurgGroup[]): BurgGroup[] {
+    const defaults = this.getDefaultGroups();
+    const legacy = structuredClone(defaults);
+    const monastery = legacy.find(rule => rule.name === "monastery")!;
+    const tradingPost = legacy.find(rule => rule.name === "trading_post")!;
+    const hamletIndex = legacy.findIndex(rule => rule.name === "hamlet");
+    const [hamlet] = legacy.splice(hamletIndex, 1);
+    legacy.splice(hamletIndex + 1, 0, hamlet);
+    delete monastery.maxPercentile;
+    delete hamlet.maxPercentile;
+    monastery.max = tradingPost.max = 0.8;
+    hamlet.max = 0.1;
+    tradingPost.biomes = [5, 6, 7, 8, 9, 10, 11, 12];
+
+    const ordered = (rules: BurgGroup[]) =>
+      JSON.stringify(
+        rules.map(({ features, isDefault, removed, ...rule }) => ({
+          ...Object.fromEntries(Object.entries(rule).sort(([a], [b]) => a.localeCompare(b))),
+          isDefault: Boolean(isDefault),
+          removed: Boolean(removed),
+          features: Object.entries(features ?? {}).sort(([a], [b]) => a.localeCompare(b))
+        }))
+      );
+    return ordered(groups) === ordered(legacy) ? defaults : groups;
   }
 
   /** burg groups can exist without a style entry (the Burg Groups editor, presets that don't
@@ -554,9 +579,12 @@ class BurgModule {
       log.error("No default group defined");
       return;
     }
-    burg.group = defaultGroup.name;
-    if (burg.label?.group) delete burg.label.group;
+    const group = this.matchGroup(burg, populations) ?? defaultGroup.name;
+    if (burg.group !== group && burg.label?.group) delete burg.label.group;
+    burg.group = group;
+  }
 
+  private matchGroup(burg: Burg, populations: number[]): string | undefined {
     for (const group of options.map.burgs.groups) {
       if (!group.active) continue;
 
@@ -597,32 +625,72 @@ class BurgModule {
         if (!isFit) continue;
       }
 
-      if (group.percentile) {
+      if (group.percentile || group.maxPercentile !== undefined) {
         const index = bisectLeft(populations, burg.population as number);
-        const isFit = index >= Math.floor((populations.length * group.percentile) / 100);
-        if (!isFit) continue;
+        if (group.percentile && index < Math.floor((populations.length * group.percentile) / 100)) continue;
+        if (group.maxPercentile !== undefined && index >= Math.ceil((populations.length * group.maxPercentile) / 100))
+          continue;
       }
 
-      burg.group = group.name; // apply fitting group
-      return;
+      return group.name;
     }
   }
 
-  /** Give burgs their population, emblem, features and group, then a name to the ones that have none:
-   * a name says what the burg is, so it comes after the group. `roll` makes the names other than the map's own */
-  specify(roll = "") {
+  /** Market placement and state statistics read the population before groups and names are assigned */
+  defineDetails(): void {
     pack.burgs.forEach(burg => {
       if (!burg.i || burg.removed || burg.lock) return;
       this.definePopulation(burg);
       this.defineEmblem(burg);
       this.defineFeatures(burg);
     });
+  }
 
+  assignGroups(placeSmallSites = false): void {
+    const burgs = pack.burgs.filter(burg => burg.i && !burg.removed);
     const populations = this.getSortedPopulations();
-    pack.burgs.forEach(burg => {
-      if (!burg.i || burg.removed) return;
-      this.defineGroup(burg, populations);
-    });
+    if (placeSmallSites) this.placeSmallSites(burgs, populations);
+    for (const burg of burgs) this.defineGroup(burg, populations);
+  }
+
+  /** Keep a few small religious sites and local squares alongside the regional markets. */
+  private placeSmallSites(burgs: Burg[], populations: number[]): void {
+    const { religion, routes } = pack.cells;
+    const random = seededRandom(`${options.map.seed}|small-settlements`);
+    const candidates = burgs
+      .filter(burg => !burg.lock && !burg.capital)
+      .map(burg => ({ burg, roll: random() }))
+      .sort((a, b) => a.roll - b.roll)
+      .map(({ burg }) => burg);
+    const target = Math.max(1, Math.floor(burgs.length / 120));
+    const requested = [
+      {
+        group: "trading_post",
+        feature: "plaza",
+        fits: (burg: Burg) => Object.keys(routes?.[burg.cell] ?? {}).length > 0
+      },
+      { group: "monastery", feature: "temple", fits: (burg: Burg) => Boolean(religion?.[burg.cell]) }
+    ] as const;
+    for (const { group, feature, fits } of requested) {
+      if (!options.map.burgs.groups.some(rule => rule.name === group && rule.active && rule.features?.[feature]))
+        continue;
+      let existing = burgs.filter(
+        burg => (burg.lock ? burg.group : this.matchGroup(burg, populations)) === group
+      ).length;
+      for (const burg of candidates) {
+        if (existing >= target) break;
+        if (burg[feature] || !fits(burg)) continue;
+        const current = this.matchGroup(burg, populations);
+        if (current === "monastery" || current === "trading_post") continue;
+        if (this.matchGroup({ ...burg, [feature]: 1 }, populations) !== group) continue;
+        burg[feature] = 1;
+        existing++;
+      }
+    }
+  }
+
+  /** Names can describe the site or its group and are given once those are known */
+  nameNew(roll = ""): void {
     Toponyms.nameBurgs(pack.burgs, roll);
   }
 
@@ -833,7 +901,8 @@ class BurgModule {
     return burgId;
   }
 
-  regenerate(): void {
+  regenerate(afterRoutes?: () => void): void {
+    options.map.burgs.groups = this.upgradeStockGroups(options.map.burgs.groups);
     const { cells, burgs, states, provinces } = pack;
     const { pop } = cells;
     Population.rankCells();
@@ -923,10 +992,14 @@ class BurgModule {
       });
 
     for (const cell of oldCells) Development.vacate(cell); // land a dropped burg stood on alone
-    this.specify(roll);
+    this.defineDetails();
     for (const province of provinces)
       if (province.i && !province.removed && !province.burg) this.seatProvince(province);
-    Routes.regenerate();
+    Routes.regenerate(false);
+    afterRoutes?.();
+    this.assignGroups(true);
+    this.nameNew(roll);
+    Routes.defineNames();
   }
 
   /** A province takes the capital in its lands as its seat, or else its biggest burg, or none */

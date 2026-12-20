@@ -668,7 +668,7 @@ class StatesModule {
     const declared: { name: string; start: number; attackers: number[]; defenders: number[] }[] = [];
     const valid = states.filter(s => s.i && !s.removed); // will filter out neutral as i is 0 => false
 
-    // state population approximates its power; burgs get theirs later, in Burgs.specify()
+    // state population approximates its power; burgs get theirs later, in Burgs.defineDetails()
     const statePops = new Float32Array(states.length);
     for (const i of cells.i) {
       if (cells.h[i] >= 20 && cells.state[i]) statePops[cells.state[i]] += cells.pop[i];

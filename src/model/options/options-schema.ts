@@ -62,6 +62,7 @@ const burgGroup = z.strictObject({
   min: nonNegative.optional(),
   max: nonNegative.optional(),
   percentile: percent.optional(),
+  maxPercentile: percent.optional(),
   features: z.record(z.string(), z.boolean()).optional(),
   biomes: ids,
   states: ids,
