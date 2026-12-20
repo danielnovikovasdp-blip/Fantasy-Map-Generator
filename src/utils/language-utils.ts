@@ -1,6 +1,10 @@
 import { last } from "./array-utils";
 import { P, seeded } from "./probability-utils";
 
+export function isCyrillicName(name: string): boolean {
+  return /\p{Script=Cyrillic}/u.test(name) && !/\p{Script=Latin}/u.test(name);
+}
+
 /**
  * Check if character is a vowel
  * @param c - The character to check.

@@ -27,6 +27,7 @@ import {
   tradeCellTips,
   tradeColumnTips
 } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { zoomTo } from "@/ui/map/zoom";
 import { toast } from "@/ui/toasts";
 import { sentences, t } from "@/utils/i18n";
@@ -58,7 +59,14 @@ const tips = tradeColumnTips();
 const marketIncomeTip = sentences(t("Market revenue"), t("Positive when the market sells, negative when it buys"));
 const columns: EditorColumn<MarketDealRow>[] = [
   { key: "icon", width: "2em", permanent: true },
-  { key: "good", label: t("Good"), width: "6.8em", permanent: true, sortBy: row => row.good.name, sortType: "alpha" },
+  {
+    key: "good",
+    label: t("Good"),
+    width: "6.8em",
+    permanent: true,
+    sortBy: row => goodLabel(row.good),
+    sortType: "alpha"
+  },
   {
     key: "side",
     label: t("Type"),
@@ -269,11 +277,11 @@ function renderDealLine(row: MarketDealRow): string {
       ? t("The market sells the goods to the burg")
       : t("The market buys the goods from the burg");
 
-  return /* html */ `<div class="states marketDeal" data-burg-id="${burgId}" data-good="${escapeHtml(good.name)}" data-side="${side}" data-burg="${escapeHtml(burg)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
+  return /* html */ `<div class="states marketDeal" data-burg-id="${burgId}" data-good="${escapeHtml(goodLabel(good))}" data-side="${side}" data-burg="${escapeHtml(burg)}" data-units="${rn(units, 2)}" data-income="${rn(income, 2)}">
       <svg data-col="icon" data-tip="${t("Good icon")}" width="1.3em" height="1.3em" class="goodIcon">
         ${goodBadge(good)}
       </svg>
-      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</div>
+      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(goodLabel(good))}</div>
       <div data-col="side" data-tip="${sideTip}"><span class="marketBadge ${isSale ? "positive" : "negative"}">${getSideBadge(row)}</span></div>
       <div data-col="burg" class="marketDealBurg pointer" data-tip="${t("Click to zoom")}">${escapeHtml(burg)}</div>
       <div data-col="units" data-tip="${cellTips.units}">${rn(units, 2)}</div>

@@ -23,6 +23,7 @@ import { Coordinates } from "@/model/physical/coordinates";
 import { Relief } from "@/model/physical/relief-generator";
 import { Burgs } from "@/model/political/burgs-generator";
 import { getDefaultMilitaryUnits } from "@/model/political/military-units";
+import { cultureSetSize } from "@/model/society/custom-culture-sets";
 import { Development } from "@/model/society/development-generator";
 import { Transports } from "@/model/story/journeys/transports-generator";
 import { LocalDB } from "@/services/local-db";
@@ -294,6 +295,7 @@ class OptionsModel {
 
     cultures.limit = Pins.rolls("cultures") ? gauss(12, 3, 5, 30) : Pins.valueOr("cultures", cultures.limit);
     cultures.set = Pins.rolls("culturesSet") ? this.randomCultureSet() : Pins.valueOr("culturesSet", cultures.set);
+    if (cultureSetSize(cultures.set) === undefined) cultures.set = "world";
     this.capCultures();
 
     // keep the resolved seed, the active style preset and the user's definition sets
@@ -301,7 +303,7 @@ class OptionsModel {
     const map = this.getDefaultOptions().map;
     map.seed = previous.seed;
     map.style = previous.style;
-    map.burgs.groups = previous.burgs.groups;
+    map.burgs.groups = Burgs.upgradeStockGroups(previous.burgs.groups);
     map.labels.groups = previous.labels.groups;
     map.military.units = previous.military.units;
     map.transports = previous.transports;
@@ -357,7 +359,7 @@ class OptionsModel {
   /** A culture set holds a fixed number of cultures: the map cannot ask for more than it has */
   capCultures(): void {
     const { cultures } = options.generation;
-    const max = CULTURE_SETS[cultures.set]?.max;
+    const max = cultureSetSize(cultures.set);
     if (max && cultures.limit > max) cultures.limit = max;
   }
 

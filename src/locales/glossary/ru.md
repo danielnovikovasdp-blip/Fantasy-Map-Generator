@@ -143,3 +143,10 @@ Terms every `ru.json` string uses the same way. Rules for all catalogs are in
 | Azgaar Assistant               | Ассистент Азгаара                          |
 | chat / provider / API key      | чат / провайдер / API-ключ                 |
 | view-only                      | только просмотр                            |
+
+## Дороги и торговля
+
+- Roads — дороги, trails — тропы, sea routes — морские пути.
+- Goods — товары, deposit — месторождение или точка добычи по контексту.
+- В торговом ассортименте game — дичь, tack — конская сбруя, blubber — ворвань.
+- Wain — воз, wagon — повозка, bullion — слиток. После количества используются падежные формы единиц.

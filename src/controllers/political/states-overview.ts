@@ -600,7 +600,7 @@ function renderStatesPage(view: TableView<State>): void {
       data-prosperity="${accounts?.prosperity ?? ""}"
       data-product="${accounts?.product ?? ""}"
       data-wealth="${accounts?.wealth ?? ""}"
-      data-culture=${pack.cultures[s.culture].name}
+      data-culture="${escapeHtml(pack.cultures[s.culture].name)}"
       data-type=${s.type}
       data-expansionism=${s.expansionism}
       data-tags="${Tags.format(s.tags)}"

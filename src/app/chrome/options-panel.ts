@@ -390,6 +390,18 @@ addStyle(
     width: 6%;
   }
 
+  #culturesSet {
+    max-width: 100%;
+  }
+
+  .cultureCsvActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3em 0.5em;
+    margin: 0.2em 0;
+  }
+
   #optionsContent .optionsActions {
     display: flex;
     flex-wrap: wrap;

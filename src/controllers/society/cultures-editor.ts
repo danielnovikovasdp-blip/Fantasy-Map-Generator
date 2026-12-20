@@ -47,7 +47,7 @@ import { isLand } from "@/utils/height-utils";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl, getPointer } from "@/utils/node-utils";
 import { rn, si } from "@/utils/number-utils";
-import { errorText, parseTransform } from "@/utils/string-utils";
+import { errorText, escapeHtml, parseTransform } from "@/utils/string-utils";
 
 const dialogId = "culturesEditor" as const;
 
@@ -363,7 +363,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
       lines += /* html */ `<div
           class="states"
           data-id="${c.i}"
-          data-name="${c.name}"
+          data-name="${escapeHtml(c.name)}"
           data-color=""
           data-cells="${c.cells}"
           data-area="${area}"
@@ -376,7 +376,7 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
           <svg width="11" height="11" class="placeholder" data-col="color"></svg>
           <div data-col="name">
             <input data-tip="${sentences(t("Neutral culture name"), t("Click and type to change"))}" class="cultureName italic"
-              value="${c.name}" autocorrect="off" spellcheck="false" />
+              value="${escapeHtml(c.name)}" autocorrect="off" spellcheck="false" />
             <span class="icon-cw placeholder"></span>
           </div>
           <div data-col="ancestry"></div>
@@ -416,8 +416,8 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
     lines += /* html */ `<div
         class="states"
         data-id="${c.i}"
-        data-name="${c.name}"
-        data-ancestry="${c.ancestry || ""}"
+        data-name="${escapeHtml(c.name)}"
+        data-ancestry="${escapeHtml(c.ancestry || "")}"
         data-color="${c.color}"
         data-cells="${c.cells}"
         data-area="${area}"
@@ -430,12 +430,12 @@ function culturesEditorAddLines(view: TableView<Culture>): void {
         <fill-box fill="${c.color}" data-col="color"></fill-box>
         <div data-col="name">
           <input data-tip="${sentences(t("Name"), t("Click and type to change"))}" class="cultureName"
-            value="${c.name}" autocorrect="off" spellcheck="false" />
+            value="${escapeHtml(c.name)}" autocorrect="off" spellcheck="false" />
           <span data-tip="${t("Regenerate culture name")}" class="icon-cw hiddenIcon" style="visibility: hidden"></span>
         </div>
         <div data-col="ancestry">
           <input data-tip="${sentences(t("Ancestry"), t("Culture ancestry or race"), t("Click and type to change"))}" class="cultureAncestry"
-            value="${c.ancestry || ""}" autocorrect="off" spellcheck="false" />
+            value="${escapeHtml(c.ancestry || "")}" autocorrect="off" spellcheck="false" />
         </div>
         <select data-tip="${sentences(t("Culture type"), t("Defines growth model"), t("Click to change"))}"
           class="cultureType" data-col="type">${getTypeOptions(c.type)}</select>

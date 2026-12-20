@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { Options } from "@/model/options/options-model";
 import { Cultures } from "./cultures-generator";
+import { importCultureSet } from "./custom-culture-sets";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,4 +39,29 @@ it("recomputes a renamed culture's code without clashing with other cultures", (
   Cultures.rename(1, "Saltmere");
   expect(pack.cultures[1]).toMatchObject({ name: "Saltmere", code: "SA" });
   expect(() => Cultures.rename(5, "X")).toThrow("Culture 5 does not exist");
+});
+
+it("ranks centers by the imported biome, elevation, temperature and water preferences", async () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value)
+  });
+  const cells = {
+    h: [32, 32, 58, 32, 32],
+    s: [80, 80, 80, 80, 80],
+    t: [1, 1, 1, 1, 3],
+    biome: [6, 4, 6, 6, 6],
+    g: [0, 1, 2, 3, 4],
+    haven: [0, 0, 0, 0, 0],
+    f: [0, 0, 0, 0, 0],
+    r: [0, 0, 0, 0, 0]
+  };
+  vi.stubGlobal("pack", { cells, features: [{ type: "ocean" }] });
+  vi.stubGlobal("grid", { cells: { temp: [15, 15, 15, -5, 15] } });
+  await importCultureSet("name,biomes,height,temperature,water\nБереговые,6,32,15,coast", "Test.csv");
+
+  const [culture] = Cultures.getDefault(1, "csv:test");
+  const sort = culture.sort!;
+  expect([1, 2, 3, 4].every(cell => sort(0) > sort(cell))).toBe(true);
 });

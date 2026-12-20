@@ -15,6 +15,7 @@ import { eraLabel } from "@/ui/development-view";
 import { Dialog } from "@/ui/dialog/dialog";
 import { refreshEditors } from "@/ui/dialog/dialog-helpers";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { goodLabel, goodUnitLabel } from "@/ui/good-labels";
 import { toast } from "@/ui/toasts";
 import { getRandomColor } from "@/utils/color-utils";
 import { sentences, t } from "@/utils/i18n";
@@ -63,6 +64,8 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
       <button class="mEdit icon-pencil ge-edit ge-top" data-dim="${dim}" data-tip="${t("Edit {{dimension}} multipliers", { dimension: label })}"></button>`;
 
   const recipes: Record<number, number>[] = structuredClone(editedGood?.recipes ?? []); // Cancel drops them
+  const initialName = goodLabel(editedGood);
+  const initialUnit = goodUnitLabel(editedGood?.unit ?? "");
   let icon = editedGood?.icon || "goods-unknown";
   let distribution = editedGood?.distribution ?? "";
 
@@ -87,7 +90,8 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
         onClick: () => {
           const errors: string[] = [];
 
-          const name = ensureEl<HTMLInputElement>("newGoodName").value.trim();
+          const nameInput = ensureEl<HTMLInputElement>("newGoodName").value.trim();
+          const name = editedGood && nameInput === initialName ? editedGood.name : nameInput;
           const tagsInput = ensureEl<HTMLInputElement>("newGoodTags").value.trim();
           const tags = Tags.parse(tagsInput);
           const value = +ensureEl<HTMLInputElement>("newGoodValue").value;
@@ -99,7 +103,8 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
           ];
           const depositYield = +ensureEl<HTMLInputElement>("newGoodDepositYield").value;
           const clustering = +ensureEl<HTMLInputElement>("newGoodClustering").value;
-          const unit = ensureEl<HTMLInputElement>("newGoodUnit").value.trim();
+          const unitInput = ensureEl<HTMLInputElement>("newGoodUnit").value.trim();
+          const unit = editedGood && unitInput === initialUnit ? editedGood.unit : unitInput;
           const color = ensureEl<HTMLInputElement>("newGoodColor").value;
 
           if (!name) errors.push(t("Name is required"));
@@ -134,7 +139,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
               if (!good) errors.push(t("Recipe references unknown good id: {{- id}}", { id }));
               const amount = Number(ingredientAmount);
               if (Number.isNaN(amount) || !Number.isFinite(amount) || amount <= 0)
-                errors.push(t("Invalid recipe amount for good {{- good}}", { good: good?.name }));
+                errors.push(t("Invalid recipe amount for good {{- good}}", { good: goodLabel(good) }));
             }
 
             if (!Object.keys(recipe).length) errors.push(t("Each recipe must have at least one ingredient"));
@@ -263,7 +268,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
         <div class="ge-section-title">${t("General")}</div>
         <div class="ge-grid">
           <label for="newGoodName">${t("Name")}*</label>
-          <input id="newGoodName" class="ge-field" value="${escapeHtml(editedGood?.name || "")}" />
+          <input id="newGoodName" class="ge-field" value="${escapeHtml(initialName)}" />
           <span></span>
 
           <label for="newGoodTags">${t("Tags")}</label>
@@ -293,7 +298,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
           <span></span>
 
           <label for="newGoodUnit">${t("Unit")}</label>
-          <input id="newGoodUnit" class="ge-field" placeholder="${t("e.g. wagon, barrel")}" value="${escapeHtml(editedGood?.unit || "")}" />
+          <input id="newGoodUnit" class="ge-field" placeholder="${t("e.g. wagon, barrel")}" value="${escapeHtml(initialUnit)}" />
           <span></span>
 
           <label class="ge-top" data-tip="${t("Needs one unit covers. Click the pencil to edit")}">${t("Demand Coverage")}</label>
@@ -365,7 +370,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
     const recipeList = ensureEl("newGoodRecipeList");
 
     const defaultGoodId = options.map.goods[0]?.i ?? 0;
-    const sortedGoods = [...options.map.goods].sort((a, b) => a.name.localeCompare(b.name));
+    const sortedGoods = [...options.map.goods].sort((a, b) => goodLabel(a).localeCompare(goodLabel(b)));
 
     const isRawProductionEmpty = () => !Object.values(biomeOutputState).some(v => (v ?? 0) > 0) && !distribution;
 
@@ -401,7 +406,7 @@ function open(editedGood?: Good, onUpdate?: () => void): void {
                 .map(
                   ([ingredientId, amount], ingredientIndex) => /*html*/ `
                     <div class="ge-recipe-ing" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">
-                      <select class="recipeGoodSelect" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">${sortedGoods.map(good => `<option value="${good.i}" ${good.i === Number(ingredientId) ? "selected" : ""}>${escapeHtml(good.name)}</option>`).join("")}</select>
+                      <select class="recipeGoodSelect" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}">${sortedGoods.map(good => `<option value="${good.i}" ${good.i === Number(ingredientId) ? "selected" : ""}>${escapeHtml(goodLabel(good))}</option>`).join("")}</select>
                       <input class="recipeAmountInput" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}" type="number" min="1" step="1" value="${amount}" />
                       <span class="recipeRemoveIngredient icon-trash-empty pointer" data-recipe-index="${recipeIndex}" data-ingredient-index="${ingredientIndex}" data-tip="${t("Remove")}" />
                     </div>`

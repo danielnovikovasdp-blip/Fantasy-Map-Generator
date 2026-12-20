@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { BATTLE_SPEEDS, MAX_FORTUNE, PAUSE_EVENTS, type PauseEvent } from "@/data/battle-options";
-import { CULTURE_SETS } from "@/data/culture-sets";
+import { CULTURE_SETS, isCustomCultureSetId } from "@/data/culture-sets";
 import { MAX_DENSITY, MIN_DENSITY } from "@/data/graph-density";
 import { LANGUAGE_CODES } from "@/data/languages";
 import { MAX_JITTER, SAMPLINGS } from "@/model/graph/lattice";
@@ -36,7 +36,7 @@ export const AUTO_BURG_LIMIT = 1000;
 const LABEL_TYPES = ["state", "province", "burg", "river", "route", "added"] as const;
 const LABEL_MODES = ["auto", "short", "full"] as const;
 const TRANSPORT_DOMAINS = ["land", "water", "air", "stay"] as const;
-const cultureSetId = z.enum(Object.keys(CULTURE_SETS) as [string, ...string[]]);
+const cultureSetId = z.string().refine(id => Object.hasOwn(CULTURE_SETS, id) || isCustomCultureSetId(id));
 const sampling = z.enum(SAMPLINGS); // the lattice the grid points sit on
 const jitter = ratio.max(MAX_JITTER); // how far a grid point may move off its lattice slot
 
@@ -62,6 +62,7 @@ const burgGroup = z.strictObject({
   min: nonNegative.optional(),
   max: nonNegative.optional(),
   percentile: percent.optional(),
+  maxPercentile: percent.optional(),
   features: z.record(z.string(), z.boolean()).optional(),
   biomes: ids,
   states: ids,

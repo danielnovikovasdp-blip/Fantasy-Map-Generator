@@ -996,9 +996,10 @@ function regenerateStates(): void {
 }
 
 function regenerateBurgs(): void {
-  Burgs.regenerate();
-  States.collectStatistics(); // the run reads the states' people
-  Markets.regenerate(); // the market centers were burgs
+  Burgs.regenerate(() => {
+    States.collectStatistics();
+    Markets.regenerate();
+  });
   Production.regenerate();
   Layers.draw("burgIcons", "labels", "routes", "population", "markets", "goods", "trade", "emblems");
 }

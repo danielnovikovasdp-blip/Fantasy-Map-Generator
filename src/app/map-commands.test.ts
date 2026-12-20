@@ -182,15 +182,21 @@ describe("shared regeneration commands", () => {
     });
   });
 
-  it("regenerates burgs, counts the states' people, then markets, then production", () => {
+  it("rebuilds markets before assigning the regenerated burg groups, then runs production", () => {
     const order: string[] = [];
-    Object.assign(Burgs, { regenerate: () => order.push("burgs") });
+    Object.assign(Burgs, {
+      regenerate: (afterRoutes: () => void) => {
+        order.push("burgs");
+        afterRoutes();
+        order.push("groups");
+      }
+    });
     Object.assign(States, { collectStatistics: () => order.push("statistics") });
     Object.assign(Markets, { regenerate: () => order.push("markets") });
     Object.assign(Production, { regenerate: () => order.push("production") });
     MAP_COMMANDS.find(command => command.id === "regenerateBurgs")!.run();
     dialogButton("Proceed").click();
-    expect(order).toEqual(["burgs", "statistics", "markets", "production"]);
+    expect(order).toEqual(["burgs", "statistics", "markets", "groups", "production"]);
   });
 
   it("has unique persistent command IDs", () => {

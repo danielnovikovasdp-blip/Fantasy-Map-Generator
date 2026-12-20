@@ -1,9 +1,10 @@
 import { select } from "d3";
-import { FEATURE_SUBTYPE_LABELS } from "@/data/id-labels";
+import { FEATURE_SUBTYPE_LABELS, routeGroupLabel } from "@/data/id-labels";
 import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
 import { Output } from "@/model/economy/output";
 import { Production } from "@/model/economy/production-generator";
+import { Routes } from "@/model/economy/routes-generator";
 import { TradeTraffic } from "@/model/economy/trade-traffic";
 import { Grid } from "@/model/graph/grid-generator";
 import { Pack } from "@/model/graph/pack-generator";
@@ -17,9 +18,11 @@ import { isDevelopmentOverlayShown } from "@/renderers/overlays/development-over
 import type { Good } from "@/types/economy";
 import type { Point } from "@/types/global";
 import { developmentTip } from "@/ui/development-view";
+import { goodLabel, goodUnitLabel } from "@/ui/good-labels";
 import { getDataTip } from "@/ui/hover-tooltip";
 import { highlightEmblemElement } from "@/ui/map/highlight";
 import { resolveTarget } from "@/ui/map/map-targets";
+import { routeNameLabel } from "@/ui/route-labels";
 import { StatusLine } from "@/ui/status-line";
 import { sentences, t } from "@/utils/i18n";
 import { addStyle, findEl, getPointer } from "@/utils/node-utils";
@@ -202,11 +205,12 @@ function getElementTip({ group, target, event, path, cellId }: TipContext): stri
 
   if (group === "routes") {
     const ref = resolveTarget(target);
-    if (ref && MapEntities.get(ref)) {
-      const name = MapEntities.getName(ref);
-      return withHint(name ? escapeHtml(name) : undefined);
-    }
-    return undefined;
+    const route = ref?.type === "route" ? Routes.byId(ref.id) : undefined;
+    if (!route) return undefined;
+    const label = routeGroupLabel(route.group);
+    return withHint(
+      route.name ? t("{{group}}: {{route}}", { group: label, route: routeNameLabel(route.name) }) : escapeHtml(label)
+    );
   }
 
   if (group === "relief" || group === "ice") return withHint();
@@ -310,7 +314,7 @@ function listGoods(produced: Iterable<[number | string, number]>, format = (_goo
 }
 
 function badgeOf(good: Good, text: string): string {
-  return `<svg width="1.2em" height="1.2em" style="vertical-align: middle; margin: 0 0.1em 0 0.3em">${goodBadge(good)}</svg>${text}`;
+  return `<svg width="1.2em" height="1.2em" style="vertical-align: middle; margin: 0 0.1em 0 0.3em">${goodBadge(good)}</svg>${escapeHtml(goodLabel(good))} ${escapeHtml(text)}`;
 }
 
 /** The displayed goods the line's link at the cell carries a day, the most valuable first */
@@ -323,7 +327,7 @@ function getTrafficTip(target: SVGElement, cellId: number): string | undefined {
   const MAX_LISTED = 5;
   const carried = listGoods(link.goods, (good, units) => {
     const amount = rn(units, units < 10 ? 1 : 0);
-    return !good.unit ? `${amount}` : amount === 1 ? `${amount} ${good.unit}` : `${amount} ${good.unit}s`;
+    return good.unit ? `${amount} ${goodUnitLabel(good.unit, amount)}` : String(amount);
   });
   const goods = carried.slice(0, MAX_LISTED).map(({ badge }) => badge);
   if (carried.length > MAX_LISTED) goods.push("…");
@@ -417,7 +421,8 @@ function getLayerTip(point: Point, cellId: number, gridCellId: number, isLand: b
     const cultureId = cells.culture[cellId];
     const culture = pack.cultures[cultureId];
     const ancestry = culture?.ancestry?.trim();
-    const name = ancestry ? `${culture.name} (${ancestry})` : culture?.name || "";
+    const cultureName = culture?.name || "";
+    const name = ancestry && ancestry !== cultureName ? `${cultureName} (${ancestry})` : cultureName;
     return `${t("Culture")}: ${escapeHtml(name)}`;
   }
   if (Layers.isOn("cells")) return `${t("Cell")}: ${cellId} (${t("Grid")}: ${gridCellId})`;

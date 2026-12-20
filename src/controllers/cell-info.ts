@@ -1,4 +1,5 @@
 // The Cell Info panel: everything known about the cell under the cursor
+
 import { select } from "d3";
 import { Goods } from "@/model/economy/goods-generator";
 import { Markets } from "@/model/economy/markets-generator";
@@ -17,6 +18,7 @@ import {
   getHeight
 } from "@/model/units";
 import { Dialog } from "@/ui/dialog/dialog";
+import { goodLabel } from "@/ui/good-labels";
 import { debounce, getLatitude, getLongitude } from "@/utils/common-utils";
 import { t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
@@ -112,7 +114,7 @@ function updateFields(point: Point, cellId: number, gridCellId: number): void {
   set("infoFeature", featureId ? `${feature.subtype || feature.type} (${featureId})` : "n/a");
   set("infoBiome", pack.biomes[cells.biome[cellId]].name);
   const good = Goods.get(cells.good[cellId]);
-  set("infoGood", good ? `${good.name} (${good.i})` : "no");
+  set("infoGood", good ? `${goodLabel(good)} (${good.i})` : t("No resource"));
   set("infoMarket", getMarketInfo(cells.market?.[cellId]));
 
   set("infoCellProduction", listProduction(Output.ofCell(cellId)));
@@ -155,7 +157,9 @@ function getMarketInfo(marketId: number | undefined): string {
 function listProduction(produced: Record<string, number>): string {
   const entries = Object.entries(produced).filter(([, amount]) => amount > 0);
   if (!entries.length) return "none";
-  return entries.map(([goodId, amount]) => `${Goods.get(Number(goodId))?.name || goodId}: ${rn(amount, 2)}`).join(", ");
+  return entries
+    .map(([goodId, amount]) => `${goodLabel(Goods.get(Number(goodId))) || goodId}: ${rn(amount, 2)}`)
+    .join(", ");
 }
 
 // The formatters below have this panel as their only consumer, so they live here rather than in utils

@@ -7,6 +7,7 @@ export type BurgGroup = {
   min?: number;
   max?: number;
   percentile?: number;
+  maxPercentile?: number;
   features?: Record<string, boolean>;
   biomes?: number[];
   states?: number[];

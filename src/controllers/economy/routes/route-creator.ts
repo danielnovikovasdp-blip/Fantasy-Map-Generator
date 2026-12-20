@@ -1,5 +1,6 @@
 import { select } from "d3";
 import { Controllers } from "@/controllers";
+import { routeGroupLabel } from "@/data/id-labels";
 import { type RoutePoint, Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { setTempRoute } from "@/renderers/draw-routes";
@@ -13,6 +14,7 @@ import { toast } from "@/ui/toasts";
 import { t } from "@/utils/i18n";
 import { ensureEl, getPointer } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
+import { escapeHtml } from "@/utils/string-utils";
 
 let creatorPoints: RoutePoint[] = [];
 
@@ -38,7 +40,10 @@ function open(defaultGroup?: string): void {
   // update route groups
   const selected = defaultGroup || "roads";
   ensureEl("routeCreatorGroupSelect").innerHTML = Object.keys(styles.routes.groups)
-    .map(group => `<option value="${group}" ${group === selected ? "selected" : ""}>${group}</option>`)
+    .map(
+      group =>
+        `<option value="${escapeHtml(group)}" ${group === selected ? "selected" : ""}>${escapeHtml(routeGroupLabel(group))}</option>`
+    )
     .join("");
 
   Dialog.open("routeCreator", {

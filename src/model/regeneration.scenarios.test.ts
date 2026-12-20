@@ -3,6 +3,7 @@ import { sum } from "d3";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Accounts } from "@/model/economy/accounts";
 import { Goods } from "@/model/economy/goods-generator";
+import { Markets } from "@/model/economy/markets-generator";
 import { Routes } from "@/model/economy/routes-generator";
 import { Pack } from "@/model/graph/pack-generator";
 import { Rivers } from "@/model/physical/river-generator";
@@ -20,6 +21,51 @@ beforeAll(() => vi.stubGlobal("localStorage", { getItem: () => null, setItem: ()
 const stateMultipliers = () => Goods.get(FIRST_GOOD)!.multipliers?.state;
 
 describe("Regenerate Burgs", () => {
+  it.each(["before-42", "before-55195", "before-russian"])("places the small settlement groups on %s", async seed => {
+    options.generation.cultures.set = "highFantasy";
+    await generateMap({ seed, points: 5000 });
+    const burgs = living(pack.burgs);
+    const hamlets = burgs.filter(burg => burg.group === "hamlet");
+    const monasteries = burgs.filter(burg => burg.group === "monastery");
+    const posts = burgs.filter(burg => burg.group === "trading_post");
+    expect(hamlets.length).toBeGreaterThan(0);
+    expect(monasteries.length).toBeGreaterThan(0);
+    expect(posts.length).toBeGreaterThan(0);
+    expect(hamlets.every(burg => !burg.plaza)).toBe(true);
+    expect(monasteries.every(burg => burg.temple && !burg.walls && !burg.plaza && !burg.port)).toBe(true);
+    expect(posts.every(burg => burg.plaza)).toBe(true);
+    expect(pack.markets.some(({ centerBurgId }) => pack.burgs[centerBurgId].group === "trading_post")).toBe(true);
+  });
+
+  it("can add the missing sites on an existing map without regenerating the settlements", async () => {
+    await generateMap({ seed: "before-42", points: 5000 });
+    const burgs = living(pack.burgs);
+    for (const burg of burgs) burg.temple = 0;
+    const locked = burgs.find(burg => burg.group === "monastery")!;
+    locked.group = "town";
+    locked.lock = true;
+    Burgs.assignGroups();
+    expect(burgs.some(burg => burg.group === "monastery")).toBe(false);
+    const settlementData = () => burgs.map(({ cell, population, name }) => ({ cell, population, name }));
+    const before = settlementData();
+    const markets = pack.markets;
+
+    Burgs.assignGroups(true);
+
+    expect(burgs.some(burg => burg.group === "monastery" && burg.temple)).toBe(true);
+    expect(locked).toMatchObject({ group: "town", temple: 0 });
+    expect(settlementData()).toEqual(before);
+    expect(pack.markets).toBe(markets);
+  });
+
+  it("classifies new settlements after regenerating the markets", async () => {
+    await generateMap({ seed: "before-55195", points: 5000 });
+    Burgs.regenerate(() => Markets.regenerate());
+    const groups = new Set(living(pack.burgs).map(burg => burg.group));
+    for (const group of ["hamlet", "monastery", "trading_post"]) expect(groups.has(group)).toBe(true);
+    expect(living(pack.burgs).every(burg => burg.name)).toBe(true);
+  });
+
   it("gives every province holding a burg a capital inside it", async () => {
     await generateMap({ seed: "regen-burgs" });
     Burgs.regenerate();

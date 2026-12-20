@@ -24,6 +24,7 @@ import {
   type TableView
 } from "@/ui/dialog/table";
 import { bindEconomyWiki, economyWikiButton } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { applyDefaultViewboxEvents } from "@/ui/map/viewbox-events";
 import { StatusLine } from "@/ui/status-line";
 import { toast } from "@/ui/toasts";
@@ -196,7 +197,7 @@ function getMarketGoods(): MarketGoodRow[] {
 
   const rows = Object.entries(market.goods).flatMap(([goodId, marketGood]) => {
     const good = Goods.get(+goodId);
-    return good ? [{ goodId: +goodId, good: good.name, stock: marketGood.stock, price: marketGood.price }] : [];
+    return good ? [{ goodId: +goodId, good: goodLabel(good), stock: marketGood.stock, price: marketGood.price }] : [];
   });
   return sortDataByColumns(dialogId, rows, columns);
 }
@@ -216,13 +217,13 @@ function renderMarketOverviewPage(view: TableView<MarketGoodRow>): void {
     const good = Goods.get(row.goodId)!;
 
     return /*html*/ `<div class="states marketGood"
-      data-good="${escapeHtml(good.name)}"
+      data-good="${escapeHtml(goodLabel(good))}"
       data-stock="${rn(row.stock, 2)}"
       data-price="${rn(row.price, 2)}">
       <svg data-col="icon" data-tip="${t("Good icon")}" width="1.6em" height="1.6em" class="goodIcon">
         ${goodBadge(good)}
       </svg>
-      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(good.name)}</div>
+      <div data-col="good" data-tip="${t("Name")}" class="goodName">${escapeHtml(goodLabel(good))}</div>
       <div data-col="stock" data-tip="${t("Good stock")}" class="marketGoodStock">${rn(row.stock, 2)}</div>
       <div data-col="price" data-tip="${priceTip(row.price, good.value)}" class="marketGoodPrice pointer" data-good-id="${good.i}">${formatPrice(row.price)}</div>
     </div>`;

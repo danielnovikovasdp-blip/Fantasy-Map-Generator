@@ -29,6 +29,7 @@ import {
   mountAdjustments,
   tone
 } from "@/ui/economy-view";
+import { goodLabel } from "@/ui/good-labels";
 import { sentences, t } from "@/utils/i18n";
 import { ensureEl, findEl } from "@/utils/node-utils";
 import { minmax, rn } from "@/utils/number-utils";
@@ -247,7 +248,7 @@ const MAX_ICONS = 4;
 
 /** A pick button: the icons of the listed states or goods, "All" for no list, names in the tip */
 function pickButton(type: "states" | "goods", ids: number[] | "all"): string {
-  const name = (id: number) => (type === "states" ? pack.states[id]?.name : Goods.get(id)?.name) || String(id);
+  const name = (id: number) => (type === "states" ? pack.states[id]?.name : goodLabel(Goods.get(id))) || String(id);
   const icon = (id: number) => {
     if (type === "states") return stateEmblemIcon(id);
     const good = Goods.get(id);
